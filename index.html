@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" style="color-scheme: light;">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -7,18 +7,21 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
-<body class="min-h-screen bg-gradient-to-br from-slate-50 via-emerald-50/60 to-teal-100/70 text-slate-900 font-sans pb-24 lg:pb-8 pt-3 px-3 sm:px-6">
+<body class="min-h-screen bg-[radial-gradient(ellipse_at_top_left,_#e0f2fe_0%,_#f0f9ff_50%,_#e2e8f0_100%)] text-slate-800 font-sans pb-24 lg:pb-8 pt-3 px-3 sm:px-6">
 
     <div class="container mx-auto max-w-6xl space-y-3.5">
 
         <!-- TOP HEADER + WIDGET CUACA + TOMBOL MODE PIC -->
-        <header class="flex items-center justify-between gap-2.5 bg-white/95 backdrop-blur-md p-3.5 sm:p-4 rounded-2xl border border-emerald-200/80 shadow-sm">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+        <header class="flex items-center justify-between gap-2.5 bg-white/85 backdrop-blur-md p-3.5 sm:p-4 rounded-2xl border border-sky-200/80 shadow-lg shadow-sky-900/5">
+            <div onclick="handlePicButtonClick()" class="flex items-center gap-2.5 min-w-0 cursor-pointer select-none group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 via-blue-500 to-cyan-600 border border-sky-200/70 text-white flex items-center justify-center font-bold text-lg shadow-md shadow-sky-600/20 shrink-0">
                     📋
                 </div>
                 <div class="min-w-0">
-                    <h1 class="font-extrabold text-slate-900 tracking-tight text-sm sm:text-lg truncate">Digimap Training Portal</h1>
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="font-extrabold text-slate-900 tracking-tight text-sm sm:text-lg truncate">Digimap Training Portal</h1>
+                        <span id="picActiveDot" class="hidden w-2 h-2 rounded-full bg-emerald-500 shrink-0" title="Mode PIC Aktif"></span>
+                    </div>
                     <p class="text-[11px] text-slate-500 truncate">Attendance, Live Wall & Dokumentasi</p>
                 </div>
             </div>
@@ -26,80 +29,83 @@
             <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                 <!-- Widget Cuaca -->
                 <div id="weatherWidget" onclick="loadWeather(true)" title="Klik untuk perbarui cuaca"
-                    class="cursor-pointer bg-sky-50/90 hover:bg-sky-100/80 border border-sky-200 px-2.5 sm:px-3 py-1.5 rounded-xl flex items-center gap-2 transition">
+                    class="cursor-pointer bg-gradient-to-br from-sky-50 to-cyan-50/80 hover:from-sky-100 hover:to-cyan-100/80 border border-sky-200 px-2.5 sm:px-3 py-1.5 rounded-xl flex items-center gap-2 transition">
                     <span id="weatherIcon" class="text-xl leading-none">⛅</span>
                     <div class="text-right">
-                        <div class="text-xs sm:text-sm font-extrabold text-sky-950" id="weatherTemp">--°C</div>
+                        <div class="text-xs sm:text-sm font-extrabold text-slate-800" id="weatherTemp">--°C</div>
                         <div id="weatherDesc" class="text-[10px] text-sky-700 font-medium truncate max-w-[90px] sm:max-w-[110px]">Memuat cuaca...</div>
                     </div>
                 </div>
 
-                <!-- Tombol Akses Trainer PIC -->
-                <button type="button" id="picAccessBtn" onclick="handlePicButtonClick()"
-                    class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-2.5 py-2 rounded-xl text-xs font-bold transition shrink-0"
-                    title="Akses Trainer PIC">
-                    🔒 PIC
-                </button>
 
                 <!-- Navigasi Desktop -->
-                <nav class="hidden lg:flex gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
-                    <button onclick="switchTab('form')" id="deskTabForm" class="bg-emerald-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition">
+                <nav class="hidden lg:flex gap-1 bg-sky-100/80 p-1 rounded-xl border border-sky-200">
+                    <button onclick="switchTab('form')" id="deskTabForm" class="bg-gradient-to-r from-sky-500 to-blue-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm border border-sky-400/40 transition">
                         ✍️ Absen & Submit
                     </button>
-                    <button onclick="switchTab('wall')" id="deskTabWall" class="text-slate-700 hover:bg-white px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
+                    <button onclick="switchTab('wall')" id="deskTabWall" class="text-slate-600 hover:bg-white/80 hover:text-sky-700 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
                         🧱 Live Wall
                     </button>
-                    <button onclick="switchTab('rekap')" id="deskTabRekap" class="pic-only hidden text-slate-700 hover:bg-white px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
+                    <button onclick="switchTab('rekap')" id="deskTabRekap" class="pic-only hidden text-slate-600 hover:bg-white/80 hover:text-sky-700 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
                         📅 Kalender Batch
                     </button>
-                    <button onclick="switchTab('galeri')" id="deskTabGaleri" class="text-slate-700 hover:bg-white px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
+                    <button onclick="switchTab('galeri')" id="deskTabGaleri" class="text-slate-600 hover:bg-white/80 hover:text-sky-700 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
                         🖼️ Galeri Foto
                     </button>
                 </nav>
             </div>
         </header>
 
-        <!-- LOADING BAR -->
-        <div id="loadingBar" class="hidden w-full bg-emerald-100 rounded-full h-1.5 overflow-hidden">
-            <div class="bg-gradient-to-r from-emerald-500 via-teal-500 to-lime-500 h-full w-3/4 animate-pulse"></div>
+        <!-- LOADING BAR & FETCH GAUGE -->
+        <div id="loadingBar" class="hidden bg-white/90 backdrop-blur-md border border-sky-200 rounded-2xl px-3.5 py-2.5 shadow-md shadow-sky-900/5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span id="fetchGaugeStatusText" class="font-bold text-slate-800 truncate">Menyiapkan sinkronisasi data...</span>
+                    <span id="fetchGaugeDetailText" class="hidden sm:inline text-[10px] text-slate-500 truncate"></span>
+                </div>
+                <span id="fetchGaugePctText" class="font-extrabold text-sky-600 tabular-nums shrink-0">0%</span>
+            </div>
+            <div class="w-full bg-sky-100 rounded-full h-2.5 overflow-hidden border border-sky-200">
+                <div id="fetchGaugeFill" class="h-full rounded-full bg-gradient-to-r from-sky-500 via-blue-500 to-cyan-400 transition-all duration-300 ease-out" style="width: 0%"></div>
+            </div>
         </div>
 
         <!-- ========================================================= -->
         <!-- AT-A-GLANCE ATTENDANCE STRIP (KHUSUS TRAINER PIC)         -->
         <!-- ========================================================= -->
-        <div id="atAGlanceBar" class="pic-only hidden bg-white/95 backdrop-blur-md border border-emerald-200/90 rounded-2xl p-3 sm:px-4 shadow-sm">
+        <div id="atAGlanceBar" class="pic-only hidden bg-white/90 backdrop-blur-md border border-sky-200 rounded-2xl p-3 sm:px-4 shadow-md shadow-sky-900/5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div class="flex items-center gap-3 min-w-0 flex-1">
-                    <div class="bg-gradient-to-br from-emerald-600 to-teal-600 text-white rounded-xl px-3 py-2 text-center shrink-0 shadow-sm min-w-[62px]">
+                    <div class="bg-gradient-to-br from-sky-500 via-blue-600 to-cyan-600 border border-sky-300/50 text-white rounded-xl px-3 py-2 text-center shrink-0 shadow-md min-w-[62px]">
                         <div id="glancePct" class="text-sm sm:text-base font-extrabold leading-none">0%</div>
                         <div class="text-[9px] uppercase tracking-wider opacity-90 mt-0.5">Tercatat</div>
                     </div>
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                            <span class="text-xs sm:text-sm font-extrabold text-slate-900">
-                                Sudah Absen: <span id="glanceDone" class="text-emerald-700">0</span> / <span id="glanceTotal">0</span>
+                            <span class="text-xs sm:text-sm font-extrabold text-slate-800">
+                                Sudah Absen: <span id="glanceDone" class="text-sky-600">0</span> / <span id="glanceTotal">0</span>
                             </span>
                             <button type="button" onclick="toggleMissingModal()"
-                                class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition cursor-pointer">
+                                class="bg-amber-50 hover:bg-amber-100 text-sky-800 border border-amber-300 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition cursor-pointer">
                                 ⚠️ Belum: <span id="glancePending">0</span> ↗
                             </button>
                         </div>
-                        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden mt-1.5 border border-slate-200/70">
-                            <div id="glanceProgressBar" class="bg-gradient-to-r from-emerald-500 to-teal-500 h-full transition-all duration-300" style="width: 0%"></div>
+                        <div class="w-full bg-sky-100 h-2 rounded-full overflow-hidden mt-1.5 border border-sky-200">
+                            <div id="glanceProgressBar" class="bg-gradient-to-r from-sky-500 to-blue-600 h-full transition-all duration-300" style="width: 0%"></div>
                         </div>
                     </div>
                 </div>
 
                 <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
-                    <div class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 bg-slate-50 border border-slate-200 px-2.5 py-1.5 rounded-xl">
-                        <span>IN <strong id="glanceIn" class="text-emerald-700">0</strong></span>
+                    <div class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 bg-sky-50/90 border border-sky-200 px-2.5 py-1.5 rounded-xl">
+                        <span>IN <strong id="glanceIn" class="text-sky-600">0</strong></span>
                         <span class="text-slate-300">•</span>
-                        <span>OUT <strong id="glanceOut" class="text-rose-700">0</strong></span>
+                        <span>OUT <strong id="glanceOut" class="text-rose-600">0</strong></span>
                         <span class="text-slate-300">•</span>
-                        <span>S/I <strong id="glanceAbsence" class="text-amber-700">0</strong></span>
+                        <span>S/I <strong id="glanceAbsence" class="text-sky-700">0</strong></span>
                     </div>
                     <select id="glanceGroupSelect" onchange="syncGroupFilter(this.value)"
-                        class="bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        class="bg-white border border-sky-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500">
                         <option value="ALL">Semua GROUP</option>
                     </select>
                 </div>
@@ -110,8 +116,8 @@
         <!-- VIEW 1: FORM ABSENSI & REKAP PERSONAL SEJAK AWAL JOIN     -->
         <!-- ========================================================= -->
         <section id="viewForm" class="max-w-xl mx-auto space-y-4">
-            <div class="bg-white/95 backdrop-blur-md rounded-2xl border border-emerald-200/80 shadow-md shadow-emerald-900/5 overflow-hidden">
-                <div class="bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-600 text-white px-4 py-3 flex justify-between items-center">
+            <div class="bg-white/90 backdrop-blur-md rounded-2xl border border-sky-200/90 shadow-xl shadow-sky-900/10 overflow-hidden">
+                <div class="bg-gradient-to-r from-sky-600 via-blue-600 to-cyan-600 text-white px-4 py-3 border-b border-sky-400/30 flex justify-between items-center">
                     <h2 class="font-bold text-xs uppercase tracking-wider flex items-center gap-1.5">
                         <span>✍️</span> Form Attendance & Post
                     </h2>
@@ -124,53 +130,53 @@
                     <!-- 1. Full Name -->
                     <div>
                         <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
-                            Full Name <span class="text-rose-500">*</span>
+                            Full Name <span class="text-slate-8000">*</span>
                         </label>
                         <div class="relative">
                             <input type="text" id="fullNameInput" required autocomplete="off"
                                 placeholder="Ketik Full Name peserta..."
-                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm sm:text-xs font-medium text-slate-900 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                            <div id="autocompleteList" class="hidden absolute left-0 right-0 bg-white border border-emerald-200 rounded-xl mt-1 max-h-52 overflow-y-auto z-50 shadow-xl"></div>
+                                class="w-full bg-sky-50/60 border border-sky-200 rounded-xl px-3.5 py-2.5 text-sm sm:text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            <div id="autocompleteList" class="hidden absolute left-0 right-0 bg-white border border-sky-200 rounded-xl mt-1 max-h-52 overflow-y-auto z-50 shadow-xl shadow-sky-900/15"></div>
                         </div>
                     </div>
 
                     <!-- 2. Auto-Fill Data HR -->
-                    <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-xl px-3 py-2 text-xs space-y-1">
+                    <div class="bg-sky-50/75 border border-sky-200/80 rounded-xl px-3 py-2 text-xs space-y-1">
                         <div class="flex justify-between items-center">
-                            <span class="text-[9px] font-bold uppercase tracking-wider text-emerald-700">Data HR Otomatis</span>
+                            <span class="text-[9px] font-bold uppercase tracking-wider text-sky-600">Data HR Otomatis</span>
                             <span id="hrMatchStatus" class="text-[9px] text-slate-400">Menunggu nama</span>
                         </div>
                         <div class="grid grid-cols-2 gap-1.5 text-[11px]">
-                            <div class="truncate"><span class="text-slate-400">Nick:</span> <strong id="valNickName" class="text-emerald-950">-</strong></div>
-                            <div class="truncate"><span class="text-slate-400">Group:</span> <strong id="valGroup" class="text-emerald-950">-</strong></div>
-                            <div class="truncate col-span-2"><span class="text-slate-400">Position:</span> <strong id="valPosition" class="text-emerald-950">-</strong></div>
-                            <div class="truncate col-span-2"><span class="text-slate-400">Store:</span> <strong id="valStoreLocation" class="text-emerald-950">-</strong></div>
-                            <div class="truncate col-span-2"><span class="text-slate-400">Loc:</span> <strong id="valTrainingLocation" class="text-emerald-950">-</strong></div>
+                            <div class="truncate"><span class="text-slate-400">Nick:</span> <strong id="valNickName" class="text-slate-800">-</strong></div>
+                            <div class="truncate"><span class="text-slate-400">Group:</span> <strong id="valGroup" class="text-slate-800">-</strong></div>
+                            <div class="truncate col-span-2"><span class="text-slate-400">Position:</span> <strong id="valPosition" class="text-slate-800">-</strong></div>
+                            <div class="truncate col-span-2"><span class="text-slate-400">Store:</span> <strong id="valStoreLocation" class="text-slate-800">-</strong></div>
+                            <div class="truncate col-span-2"><span class="text-slate-400">Loc:</span> <strong id="valTrainingLocation" class="text-slate-800">-</strong></div>
                         </div>
                     </div>
 
                     <!-- 2B. KARTU RIWAYAT ABSEN PESERTA SEJAK AWAL PERTAMA JOIN -->
-                    <div id="personalHistoryCard" class="hidden bg-slate-900 text-white rounded-xl p-3 space-y-2.5 shadow-sm">
-                        <div class="flex justify-between items-center border-b border-slate-700/80 pb-2">
+                    <div id="personalHistoryCard" class="hidden bg-gradient-to-br from-slate-800 via-sky-900 to-blue-950 text-white border border-sky-700/50 rounded-xl p-3 space-y-2.5 shadow-inner">
+                        <div class="flex justify-between items-center border-b border-sky-700/70 pb-2">
                             <div>
                                 <span class="text-[9px] uppercase tracking-wider text-emerald-400 font-bold block">Status Sejak Awal Join</span>
                                 <span id="firstJoinText" class="text-[11px] text-slate-200 font-semibold">-</span>
                             </div>
-                            <button type="button" onclick="jumpToMyWall()" class="text-[10px] bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg font-semibold transition">
+                            <button type="button" onclick="jumpToMyWall()" class="text-[10px] bg-sky-500 hover:bg-sky-400 text-white px-2.5 py-1 rounded-lg font-semibold transition">
                                 Lihat Wall Saya →
                             </button>
                         </div>
 
                         <div class="grid grid-cols-3 gap-2 text-center">
-                            <div class="bg-slate-800/90 rounded-lg py-1.5 px-2 border border-slate-700/60">
+                            <div class="bg-slate-800/90 rounded-lg py-1.5 px-2 border border-slate-700">
                                 <div id="myTotalHadir" class="text-sm font-extrabold text-emerald-400">0 Hari</div>
                                 <div class="text-[9px] text-slate-400 uppercase">Total Hadir</div>
                             </div>
-                            <div class="bg-slate-800/90 rounded-lg py-1.5 px-2 border border-slate-700/60">
+                            <div class="bg-slate-800/90 rounded-lg py-1.5 px-2 border border-slate-700">
                                 <div id="myTotalSakit" class="text-sm font-extrabold text-amber-400">0 Hari</div>
                                 <div class="text-[9px] text-slate-400 uppercase">Total Sakit</div>
                             </div>
-                            <div class="bg-slate-800/90 rounded-lg py-1.5 px-2 border border-slate-700/60">
+                            <div class="bg-slate-800/90 rounded-lg py-1.5 px-2 border border-slate-700">
                                 <div id="myTotalIjin" class="text-sm font-extrabold text-purple-400">0 Hari</div>
                                 <div class="text-[9px] text-slate-400 uppercase">Total Ijin</div>
                             </div>
@@ -185,27 +191,27 @@
                     <!-- 3. Status Kehadiran -->
                     <div>
                         <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
-                            Status Kehadiran <span class="text-rose-500">*</span>
+                            Status Kehadiran <span class="text-slate-8000">*</span>
                         </label>
                         <input type="hidden" id="selectedStatus" value="IN">
                         <div class="grid grid-cols-4 gap-2">
                             <button type="button" onclick="selectStatus('IN')" id="btnStatusIN"
-                                class="status-btn border-2 border-emerald-600 bg-emerald-50 text-emerald-800 rounded-xl py-2.5 px-1 text-center transition shadow-sm">
+                                class="status-btn border-2 border-emerald-500 bg-emerald-50 text-emerald-800 rounded-xl py-2.5 px-1 text-center transition shadow-sm">
                                 <div class="text-base">🟢</div>
                                 <div class="text-[11px] font-extrabold mt-0.5">IN</div>
                             </button>
                             <button type="button" onclick="selectStatus('OUT')" id="btnStatusOUT"
-                                class="status-btn border border-slate-200 bg-white hover:bg-rose-50 text-slate-600 rounded-xl py-2.5 px-1 text-center transition">
+                                class="status-btn border border-stone-200 bg-gradient-to-b from-white to-sky-50/50 hover:from-sky-50 hover:to-cyan-50/70 text-slate-700 rounded-xl py-2.5 px-1 text-center transition">
                                 <div class="text-base">🔴</div>
                                 <div class="text-[11px] font-extrabold mt-0.5">OUT</div>
                             </button>
                             <button type="button" onclick="selectStatus('SAKIT')" id="btnStatusSAKIT"
-                                class="status-btn border border-slate-200 bg-white hover:bg-amber-50 text-slate-600 rounded-xl py-2.5 px-1 text-center transition">
+                                class="status-btn border border-stone-200 bg-gradient-to-b from-white to-sky-50/50 hover:from-sky-50 hover:to-cyan-50/70 text-slate-700 rounded-xl py-2.5 px-1 text-center transition">
                                 <div class="text-base">🤒</div>
                                 <div class="text-[11px] font-extrabold mt-0.5">SAKIT</div>
                             </button>
                             <button type="button" onclick="selectStatus('IJIN')" id="btnStatusIJIN"
-                                class="status-btn border border-slate-200 bg-white hover:bg-purple-50 text-slate-600 rounded-xl py-2.5 px-1 text-center transition">
+                                class="status-btn border border-stone-200 bg-gradient-to-b from-white to-sky-50/50 hover:from-sky-50 hover:to-cyan-50/70 text-slate-700 rounded-xl py-2.5 px-1 text-center transition">
                                 <div class="text-base">📝</div>
                                 <div class="text-[11px] font-extrabold mt-0.5">IJIN</div>
                             </button>
@@ -213,10 +219,10 @@
                     </div>
 
                     <!-- 4. Opsi Khusus SAKIT / IJIN -->
-                    <div id="absenceExtraBox" class="hidden bg-amber-50/90 border border-amber-200 rounded-xl p-3 space-y-2.5">
+                    <div id="absenceExtraBox" class="hidden bg-sky-50/90 border border-sky-200 rounded-xl p-3 space-y-2.5">
                         <div class="flex justify-between items-center">
-                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800">Rentang Ketidakhadiran</span>
-                            <span id="absenceDurationBadge" class="text-[10px] bg-amber-200 text-amber-950 px-2 py-0.5 rounded-full font-bold">1 Hari</span>
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-800">Rentang Ketidakhadiran</span>
+                            <span id="absenceDurationBadge" class="text-[10px] bg-amber-200/80 text-amber-200 px-2 py-0.5 rounded-full font-bold">1 Hari</span>
                         </div>
 
                         <div class="grid grid-cols-2 gap-2">
@@ -232,8 +238,8 @@
                             </div>
                         </div>
 
-                        <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-                            <input type="checkbox" id="byTrainerCheck" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
+                        <label class="flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer">
+                            <input type="checkbox" id="byTrainerCheck" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-sky-500">
                             <span>Diinputkan oleh Trainer PIC</span>
                         </label>
                     </div>
@@ -241,10 +247,10 @@
                     <!-- 5. Materi / Topic -->
                     <div id="topicWrapper">
                         <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
-                            Materi / Topic <span class="text-rose-500">*</span>
+                            Materi / Topic <span class="text-slate-8000">*</span>
                         </label>
                         <select id="topicSelect" required onchange="handleTopicChange(this)"
-                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm sm:text-xs font-semibold text-slate-800 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            class="w-full bg-sky-50/60 border border-sky-200 rounded-xl px-3 py-2.5 text-sm sm:text-xs font-semibold text-slate-800 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
                             <optgroup label="Customer Experience & Sales">
                                 <option value="ACE">ACE</option>
                             </optgroup>
@@ -270,21 +276,21 @@
                             </optgroup>
                         </select>
                         <input type="text" id="topicOtherInput" placeholder="Tuliskan nama materi / topic..."
-                            class="hidden mt-2 w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            class="hidden mt-2 w-full bg-sky-50/60 border border-sky-200 rounded-xl px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
                     </div>
 
                     <!-- 6. Geotagging Lokasi Otomatis -->
-                    <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                    <div class="bg-sky-50/75 border border-sky-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
                         <div class="min-w-0">
-                            <div class="text-[9px] font-extrabold uppercase tracking-wider text-sky-800 flex items-center gap-1">
+                            <div class="text-[9px] font-extrabold uppercase tracking-wider text-sky-600 flex items-center gap-1">
                                 <span>📍</span> Geotagging Lokasi
                             </div>
-                            <div id="geoStatusText" class="text-[11px] font-semibold text-slate-700 truncate">
+                            <div id="geoStatusText" class="text-[11px] font-semibold text-slate-800 truncate">
                                 Mendeteksi koordinat GPS...
                             </div>
                         </div>
                         <button type="button" onclick="captureGeolocation(true)"
-                            class="shrink-0 bg-white hover:bg-sky-100 text-sky-800 border border-sky-300 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition">
+                            class="shrink-0 bg-white hover:bg-sky-100 text-sky-700 border border-sky-200 shadow-xs px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition">
                             🔄 Tag Ulang
                         </button>
                     </div>
@@ -295,7 +301,7 @@
                             Catatan / Insight (Opsional)
                         </label>
                         <textarea id="notesInput" rows="2" placeholder="Tulis catatan kehadiran atau ringkasan materi..."
-                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm sm:text-xs text-slate-900 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none resize-none"></textarea>
+                            class="w-full bg-sky-50/60 border border-sky-200 rounded-xl px-3 py-2 text-sm sm:text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none resize-none"></textarea>
                     </div>
 
                     <!-- 8. Tombol Kamera Langsung + Pilih File/Galeri + Preview -->
@@ -309,29 +315,29 @@
 
                         <div class="grid grid-cols-2 gap-2">
                             <button type="button" onclick="document.getElementById('cameraInput').click()"
-                                class="flex items-center justify-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-xl py-2.5 px-3 text-xs font-bold transition">
+                                class="flex items-center justify-center gap-1.5 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-amber-600 hover:to-orange-600 text-white border border-amber-400/40 shadow-xs rounded-xl py-2.5 px-3 text-xs font-bold transition">
                                 <span class="text-base">📷</span> Buka Kamera
                             </button>
                             <button type="button" onclick="document.getElementById('galleryInput').click()"
-                                class="flex items-center justify-center gap-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl py-2.5 px-3 text-xs font-bold transition">
+                                class="flex items-center justify-center gap-1.5 bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded-xl py-2.5 px-3 text-xs font-bold transition">
                                 <span class="text-base">🖼️</span> Pilih Galeri
                             </button>
                         </div>
 
-                        <div id="photoPreviewBox" class="hidden mt-2.5 relative bg-slate-50 border border-slate-200 rounded-xl p-2 flex items-center gap-3">
+                        <div id="photoPreviewBox" class="hidden mt-2.5 relative bg-sky-50/75 border border-sky-200 rounded-xl p-2 flex items-center gap-3">
                             <img id="photoPreviewImg" src="" alt="Preview" class="w-16 h-16 object-cover rounded-lg border border-slate-300 shrink-0">
                             <div class="min-w-0 flex-1">
                                 <div id="photoPreviewName" class="text-xs font-bold text-slate-800 truncate">foto.jpg</div>
-                                <div id="photoPreviewSize" class="text-[10px] text-emerald-700 font-semibold">Siap dikirim</div>
+                                <div id="photoPreviewSize" class="text-[10px] text-sky-600 font-semibold">Siap dikirim</div>
                             </div>
-                            <button type="button" onclick="clearSelectedPhoto()" class="text-xs bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold px-2.5 py-1.5 rounded-lg">
+                            <button type="button" onclick="clearSelectedPhoto()" class="text-xs bg-rose-100 hover:bg-rose-200 text-rose-600 font-bold px-2.5 py-1.5 rounded-lg">
                                 Hapus
                             </button>
                         </div>
                     </div>
 
                     <button type="submit" id="submitBtn"
-                        class="w-full bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 hover:opacity-95 text-white font-bold py-3 rounded-xl transition text-xs uppercase tracking-wider shadow-md shadow-emerald-600/20">
+                        class="w-full bg-gradient-to-r from-sky-600 via-blue-600 to-cyan-600 hover:from-sky-700 hover:via-blue-700 hover:to-cyan-700 text-white font-bold py-3 rounded-xl transition text-xs uppercase tracking-wider shadow-lg shadow-sky-600/20 border border-sky-400/40">
                         🚀 Simpan Attendance & Post
                     </button>
                 </form>
@@ -343,58 +349,58 @@
         <!-- ========================================================= -->
         <section id="viewWall" class="hidden space-y-4">
             <div class="pic-only hidden grid-cols-2 sm:grid-cols-5 gap-2.5">
-                <div class="bg-white/95 border border-emerald-200 rounded-2xl p-3 shadow-sm flex items-center justify-between">
+                <div class="bg-white/90 border border-sky-200 rounded-2xl p-3 shadow-sm shadow-sky-900/5 flex items-center justify-between">
                     <div>
-                        <span class="text-[10px] font-bold uppercase text-emerald-700 block">Hadir (IN)</span>
-                        <span id="countIn" class="text-xl font-extrabold text-emerald-950">0</span>
+                        <span class="text-[10px] font-bold uppercase text-sky-600 block">Hadir (IN)</span>
+                        <span id="countIn" class="text-xl font-extrabold text-slate-800">0</span>
                     </div>
                     <span class="text-xl">🟢</span>
                 </div>
-                <div class="bg-white/95 border border-rose-200 rounded-2xl p-3 shadow-sm flex items-center justify-between">
+                <div class="bg-white/90 border border-sky-200 rounded-2xl p-3 shadow-sm shadow-sky-900/5 flex items-center justify-between">
                     <div>
-                        <span class="text-[10px] font-bold uppercase text-rose-700 block">Selesai (OUT)</span>
-                        <span id="countOut" class="text-xl font-extrabold text-rose-950">0</span>
+                        <span class="text-[10px] font-bold uppercase text-rose-600 block">Selesai (OUT)</span>
+                        <span id="countOut" class="text-xl font-extrabold text-slate-800">0</span>
                     </div>
                     <span class="text-xl">🔴</span>
                 </div>
-                <div class="bg-white/95 border border-amber-200 rounded-2xl p-3 shadow-sm flex items-center justify-between">
+                <div class="bg-sky-50/90 border border-sky-200 rounded-2xl p-3 shadow-sm flex items-center justify-between">
                     <div>
-                        <span class="text-[10px] font-bold uppercase text-amber-700 block">Sakit</span>
-                        <span id="countSakit" class="text-xl font-extrabold text-amber-950">0</span>
+                        <span class="text-[10px] font-bold uppercase text-sky-700 block">Sakit</span>
+                        <span id="countSakit" class="text-xl font-extrabold text-amber-200">0</span>
                     </div>
                     <span class="text-xl">🤒</span>
                 </div>
-                <div class="bg-white/95 border border-purple-200 rounded-2xl p-3 shadow-sm flex items-center justify-between">
+                <div class="bg-purple-50/90 border border-purple-200 rounded-2xl p-3 shadow-sm flex items-center justify-between">
                     <div>
                         <span class="text-[10px] font-bold uppercase text-purple-700 block">Ijin</span>
-                        <span id="countIjin" class="text-xl font-extrabold text-purple-950">0</span>
+                        <span id="countIjin" class="text-xl font-extrabold text-purple-200">0</span>
                     </div>
                     <span class="text-xl">📝</span>
                 </div>
                 <div onclick="toggleMissingModal()" class="col-span-2 sm:col-span-1 cursor-pointer bg-slate-900 hover:bg-slate-800 text-white rounded-2xl p-3 shadow-sm flex items-center justify-between transition">
                     <div>
-                        <span class="text-[10px] font-bold uppercase text-amber-300 block">Belum Absen</span>
+                        <span class="text-[10px] font-bold uppercase text-sky-800 block">Belum Absen</span>
                         <span id="countMissing" class="text-xl font-extrabold text-white">0</span>
                     </div>
                     <span class="text-xs bg-white/15 px-2 py-1 rounded-lg font-semibold">Cek →</span>
                 </div>
             </div>
 
-            <div class="bg-white/95 backdrop-blur-md border border-slate-200/80 rounded-2xl p-4 shadow-sm space-y-3">
+            <div class="bg-white/90 backdrop-blur-md border border-sky-200 rounded-2xl p-4 shadow-md shadow-sky-900/5 space-y-3">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                     <div>
-                        <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-2">
+                        <h3 class="font-extrabold text-slate-800 text-sm flex items-center gap-2">
                             <span>🧱</span> Live Training Wall
                         </h3>
                         <p id="wallSubtitle" class="text-[11px] text-slate-500">Menampilkan status, group, lokasi & catatan peserta</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <button type="button" id="btnOnlyMine" onclick="toggleOnlyMine()"
-                            class="bg-slate-100 hover:bg-emerald-50 text-slate-700 border border-slate-300 px-3 py-1.5 rounded-xl text-xs font-semibold transition">
+                            class="bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 px-3 py-1.5 rounded-xl text-xs font-semibold transition">
                             👤 Milik Saya
                         </button>
                         <button type="button" onclick="fetchAllData()"
-                            class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-semibold transition">
+                            class="bg-sky-600 hover:bg-sky-700 text-white border border-sky-500 px-3 py-1.5 rounded-xl text-xs font-semibold transition">
                             🔄 Refresh
                         </button>
                     </div>
@@ -402,15 +408,15 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
                     <input type="date" id="filterWallDate" onchange="renderWall()"
-                        class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        class="bg-sky-50/70 border border-sky-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
 
                     <select id="filterWallGroup" onchange="syncGroupFilter(this.value)"
-                        class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        class="bg-sky-50/70 border border-sky-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
                         <option value="ALL">Semua GROUP</option>
                     </select>
 
                     <select id="filterWallStatus" onchange="renderWall()"
-                        class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        class="bg-sky-50/70 border border-sky-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
                         <option value="ALL">Semua Status</option>
                         <option value="IN">🟢 Hanya IN</option>
                         <option value="OUT">🔴 Hanya OUT</option>
@@ -419,12 +425,12 @@
                     </select>
 
                     <input type="text" id="searchWallInput" oninput="renderWall()" placeholder="Cari nama / materi / store..."
-                        class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        class="bg-sky-50/70 border border-sky-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
                 </div>
             </div>
 
             <div id="wallGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                <div class="col-span-full text-center py-12 text-slate-500 text-xs bg-white/80 rounded-2xl border border-slate-200">
+                <div class="col-span-full text-center py-12 text-slate-500 text-xs bg-white/85 rounded-2xl border border-sky-200">
                     Memuat dinding aktivitas peserta...
                 </div>
             </div>
@@ -433,28 +439,28 @@
         <!-- ========================================================= -->
         <!-- VIEW 3: KALENDER MATRIX MENYAMPING + EXPORT EXCEL (.XLSX) -->
         <!-- ========================================================= -->
-        <section id="viewRekap" class="pic-only hidden bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
-            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 border-b border-slate-200 pb-4">
+        <section id="viewRekap" class="pic-only hidden bg-white/95 backdrop-blur-md rounded-2xl border border-sky-200 p-4 sm:p-5 shadow-md shadow-sky-900/5 space-y-4">
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 border-b border-sky-200/80 pb-4">
                 <div>
-                    <h3 class="font-extrabold text-slate-900 text-sm uppercase tracking-wider">📅 Kalender Matrix Batch Training</h3>
+                    <h3 class="font-extrabold text-slate-800 text-sm uppercase tracking-wider">📅 Kalender Matrix Batch Training</h3>
                     <p class="text-xs text-slate-500">Jam masuk (IN), jam keluar (OUT), serta status Sakit/Ijin menyamping per tanggal</p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
-                    <div class="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-xl text-xs">
-                        <span class="font-bold text-emerald-800">Periode:</span>
-                        <input type="date" id="batchStartDate" onchange="renderMatrixCalendar()" class="bg-white border border-emerald-200 rounded-lg px-2 py-1 text-xs text-slate-800">
+                    <div class="flex items-center gap-1.5 bg-sky-50 border border-sky-200 px-2.5 py-1.5 rounded-xl text-xs">
+                        <span class="font-bold text-sky-800">Periode:</span>
+                        <input type="date" id="batchStartDate" onchange="renderMatrixCalendar()" class="bg-white border border-sky-200 rounded-lg px-2 py-1 text-xs text-slate-800">
                         <span class="text-slate-500 font-semibold">s/d</span>
-                        <input type="date" id="batchEndDate" onchange="renderMatrixCalendar()" class="bg-white border border-emerald-200 rounded-lg px-2 py-1 text-xs text-slate-800">
+                        <input type="date" id="batchEndDate" onchange="renderMatrixCalendar()" class="bg-white border border-sky-200 rounded-lg px-2 py-1 text-xs text-slate-800">
                     </div>
 
                     <select id="filterRekapGroup" onchange="syncGroupFilter(this.value)"
-                        class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        class="bg-sky-50/70 border border-sky-200 rounded-xl px-3 py-1.5 text-xs font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
                         <option value="ALL">Semua GROUP</option>
                     </select>
 
                     <input type="text" id="searchRekapInput" oninput="renderMatrixCalendar()" placeholder="Cari peserta / store..."
-                        class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-40 sm:w-44 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        class="bg-sky-50/70 border border-sky-200 rounded-xl px-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 w-40 sm:w-44 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
 
                     <button onclick="exportMatrixExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold shadow-sm transition">
                         📊 Export Excel (.xlsx)
@@ -469,9 +475,9 @@
                 <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-purple-100 border border-purple-400 inline-block"></span> Ijin</span>
             </div>
 
-            <div class="overflow-x-auto max-h-[560px] border border-slate-200 rounded-xl">
+            <div class="overflow-x-auto max-h-[560px] border border-sky-200 rounded-xl">
                 <table class="w-full text-left text-xs border-collapse">
-                    <thead id="matrixTableHead" class="sticky top-0 z-20 bg-emerald-800 text-white uppercase text-[10px] tracking-wider"></thead>
+                    <thead id="matrixTableHead" class="sticky top-0 z-20 bg-sky-700 text-white uppercase text-[10px] tracking-wider"></thead>
                     <tbody id="matrixTableBody" class="divide-y divide-slate-200 text-slate-800">
                         <tr><td class="p-6 text-center text-slate-500">Memuat kalender kehadiran...</td></tr>
                     </tbody>
@@ -482,27 +488,27 @@
         <!-- ========================================================= -->
         <!-- VIEW 4: GALERI FOTO + TAMPILAN GEOTAGGING LOKASI          -->
         <!-- ========================================================= -->
-        <section id="viewGaleri" class="hidden bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
-            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 border-b border-slate-200 pb-4">
+        <section id="viewGaleri" class="hidden bg-white/95 backdrop-blur-md rounded-2xl border border-sky-200 p-4 sm:p-5 shadow-md shadow-sky-900/5 space-y-4">
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 border-b border-sky-200/80 pb-4">
                 <div>
-                    <h3 class="font-extrabold text-slate-900 text-sm uppercase tracking-wider flex items-center gap-2">
+                    <h3 class="font-extrabold text-slate-800 text-sm uppercase tracking-wider flex items-center gap-2">
                         <span>🖼️</span> Galeri Dokumentasi & Geotagging
                     </h3>
                     <p id="gallerySubtitle" class="text-xs text-slate-500">Menampilkan foto dokumentasi beserta titik koordinat GPS</p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
-                    <div class="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-xl">
-                        <span class="text-[11px] font-bold text-emerald-800">Tgl:</span>
+                    <div class="flex items-center gap-1.5 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-xl">
+                        <span class="text-[11px] font-bold text-sky-800">Tgl:</span>
                         <input type="date" id="filterGalleryDate" onchange="renderGallery()"
-                            class="bg-white border border-emerald-200 rounded-lg px-2 py-1 text-xs text-slate-800">
-                        <button type="button" onclick="clearGalleryDate()" class="text-[10px] text-emerald-700 hover:underline font-bold px-1">
+                            class="bg-white border border-sky-200 rounded-lg px-2 py-1 text-xs text-slate-800">
+                        <button type="button" onclick="clearGalleryDate()" class="text-[10px] text-sky-600 hover:underline font-bold px-1">
                             Semua
                         </button>
                     </div>
 
                     <select id="filterGalleryStatus" onchange="renderGallery()"
-                        class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-medium text-slate-800">
+                        class="bg-sky-50/70 border border-sky-200 rounded-xl px-3 py-1.5 text-xs font-medium text-slate-800">
                         <option value="ALL">Semua Status</option>
                         <option value="IN">🟢 IN</option>
                         <option value="OUT">🔴 OUT</option>
@@ -511,7 +517,7 @@
                     </select>
 
                     <input type="text" id="searchGalleryInput" oninput="renderGallery()" placeholder="Cari nama / lokasi..."
-                        class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-40 sm:w-44 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        class="bg-sky-50/70 border border-sky-200 rounded-xl px-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 w-40 sm:w-44 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
                 </div>
             </div>
 
@@ -525,9 +531,9 @@
     </div>
 
     <!-- BOTTOM NAVIGATION DOCK (KHUSUS MOBILE / TABLET < LG) -->
-    <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 shadow-[0_-4px_15px_rgba(0,0,0,0.06)]">
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-sky-200 px-2 py-1.5 shadow-[0_-4px_20px_rgba(14,116,144,0.08)]">
         <div id="mobNavGrid" class="grid grid-cols-3 gap-1 max-w-md mx-auto">
-            <button onclick="switchTab('form')" id="mobTabForm" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-emerald-50 text-emerald-700 font-bold">
+            <button onclick="switchTab('form')" id="mobTabForm" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-sky-600 text-white font-bold border border-sky-500/40 shadow-xs">
                 <span class="text-base leading-none">✍️</span>
                 <span class="text-[10px] mt-1">Absen</span>
             </button>
@@ -547,27 +553,27 @@
     </nav>
 
     <!-- MODAL DAFTAR BELUM ABSEN -->
-    <div id="missingModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4" onclick="toggleMissingModal()">
-        <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
-            <div class="flex justify-between items-center px-4 py-3 bg-slate-900 text-white gap-2">
+    <div id="missingModal" class="hidden fixed inset-0 bg-slate-900/45 backdrop-blur-xs z-50 flex items-center justify-center p-4" onclick="toggleMissingModal()">
+        <div class="bg-white border border-sky-200 rounded-2xl max-w-md w-full overflow-hidden shadow-2xl shadow-black/80" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center px-4 py-3 bg-sky-700 border-b border-sky-600 text-white gap-2">
                 <h4 class="font-bold text-xs uppercase tracking-wider truncate">⚠️ Belum Absen (<span id="modalMissingCount">0</span>)</h4>
                 <div class="flex items-center gap-2 shrink-0">
                     <!-- Tombol Salin WA disembunyikan jika bukan Mode Trainer PIC -->
                     <button type="button" onclick="copyMissingNames()" id="btnCopyMissing"
-                        class="pic-only hidden bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold transition">
+                        class="pic-only hidden bg-sky-500 hover:bg-sky-400 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold transition">
                         📋 Salin WA
                     </button>
                     <button onclick="toggleMissingModal()" class="text-slate-300 hover:text-white font-bold text-base">✕</button>
                 </div>
             </div>
-            <div id="missingListContainer" class="p-4 max-h-80 overflow-y-auto divide-y divide-slate-100 text-xs"></div>
+            <div id="missingListContainer" class="p-4 max-h-80 overflow-y-auto divide-y divide-slate-200 text-xs"></div>
         </div>
     </div>
 
     <!-- MODAL INPUT PIN TRAINER PIC -->
-    <div id="picPinModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4" onclick="closePicPinModal()">
-        <div class="bg-white rounded-2xl max-w-xs w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
-            <div class="px-4 py-3 bg-slate-900 text-white flex justify-between items-center">
+    <div id="picPinModal" class="hidden fixed inset-0 bg-slate-900/45 backdrop-blur-xs z-50 flex items-center justify-center p-4" onclick="closePicPinModal()">
+        <div class="bg-white border border-sky-200 rounded-2xl max-w-xs w-full overflow-hidden shadow-2xl shadow-black/80" onclick="event.stopPropagation()">
+            <div class="px-4 py-3 bg-sky-700 border-b border-sky-600 text-white flex justify-between items-center">
                 <h4 class="font-bold text-xs uppercase tracking-wider">🔒 Akses Trainer PIC</h4>
                 <button onclick="closePicPinModal()" class="text-slate-300 hover:text-white font-bold">✕</button>
             </div>
@@ -576,10 +582,10 @@
                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Masukkan PIN 4 Digit</label>
                     <input type="password" id="picPinInput" inputmode="numeric" maxlength="6" required
                         placeholder="••••"
-                        class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-center text-base font-extrabold tracking-widest focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        class="w-full bg-sky-50/70 border border-sky-300 rounded-xl px-3.5 py-2.5 text-center text-base font-extrabold tracking-widest text-slate-800 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
                     <p id="picPinError" class="hidden text-[11px] text-rose-600 font-semibold mt-1">PIN salah, coba lagi.</p>
                 </div>
-                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs uppercase tracking-wider transition">
+                <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-xs uppercase tracking-wider transition">
                     Buka Mode PIC
                 </button>
             </form>
@@ -587,21 +593,21 @@
     </div>
 
     <!-- LIGHTBOX PERBESAR FOTO + INFO GEOTAGGING -->
-    <div id="lightboxModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4" onclick="closeLightbox()">
-        <div class="bg-white rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
-            <div class="flex justify-between items-center px-4 py-3 border-b border-slate-200">
-                <h4 id="lbTitle" class="font-bold text-slate-900 text-sm truncate">Detail</h4>
-                <button onclick="closeLightbox()" class="text-slate-500 hover:text-slate-900 font-bold text-lg">✕</button>
+    <div id="lightboxModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 flex items-center justify-center p-4" onclick="closeLightbox()">
+        <div class="bg-white border border-sky-200 rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl shadow-black/80" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center px-4 py-3 border-b border-sky-200/80">
+                <h4 id="lbTitle" class="font-bold text-slate-800 text-sm truncate">Detail</h4>
+                <button onclick="closeLightbox()" class="text-slate-500 hover:text-slate-800 font-bold text-lg">✕</button>
             </div>
             <div class="p-4 space-y-3">
-                <img id="lbImg" src="" alt="Bukti" class="hidden max-h-[55vh] w-auto mx-auto rounded-xl border border-slate-200">
-                <div id="lbGeoBox" class="hidden bg-sky-50 border border-sky-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
-                    <span id="lbGeoText" class="font-semibold text-sky-900 truncate">📍 -</span>
+                <img id="lbImg" src="" alt="Bukti" class="hidden max-h-[55vh] w-auto mx-auto rounded-xl border border-sky-200">
+                <div id="lbGeoBox" class="hidden bg-sky-50/75 border border-sky-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                    <span id="lbGeoText" class="font-semibold text-sky-700 truncate">📍 -</span>
                     <a id="lbGeoLink" href="#" target="_blank" rel="noopener" class="shrink-0 bg-sky-600 hover:bg-sky-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold">
                         Buka Maps ↗
                     </a>
                 </div>
-                <p id="lbCaption" class="text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200 whitespace-pre-line"></p>
+                <p id="lbCaption" class="text-xs text-slate-800 bg-slate-50 p-3 rounded-xl border border-sky-200 whitespace-pre-line"></p>
             </div>
         </div>
     </div>
@@ -617,6 +623,7 @@
         let SELECTED_PHOTO_PAYLOAD = null;
         let ONLY_MINE_FILTER = false;
         let IS_TRAINER_PIC = false;
+        let ACTIVE_TAB = "form";
 
         document.addEventListener("DOMContentLoaded", () => {
             const today = getLocalDateStr();
@@ -652,11 +659,11 @@
             if (IS_TRAINER_PIC) {
                 IS_TRAINER_PIC = false;
                 sessionStorage.removeItem("digimap_pic_unlocked");
-                const rekapSec = document.getElementById("viewRekap");
-                if (!rekapSec.classList.contains("hidden")) {
+                if (ACTIVE_TAB === "rekap") {
                     switchTab("form");
+                } else {
+                    applyPicVisibility();
                 }
-                applyPicVisibility();
             } else {
                 document.getElementById("picPinError").classList.add("hidden");
                 document.getElementById("picPinInput").value = "";
@@ -685,22 +692,30 @@
         }
 
         function applyPicVisibility() {
-            const btn = document.getElementById("picAccessBtn");
+            const picDot = document.getElementById("picActiveDot");
             const mobGrid = document.getElementById("mobNavGrid");
             const picEls = document.querySelectorAll(".pic-only");
 
             if (IS_TRAINER_PIC) {
-                btn.className = "bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-600 px-2.5 py-2 rounded-xl text-xs font-bold transition shrink-0";
-                btn.innerText = "🔓 PIC";
-                btn.title = "Mode Trainer PIC aktif (klik untuk mengunci)";
+                if (picDot) picDot.classList.remove("hidden");
                 mobGrid.className = "grid grid-cols-4 gap-1 max-w-md mx-auto";
-                picEls.forEach(el => el.classList.remove("hidden"));
+                picEls.forEach(el => {
+                    if (el.id === "viewRekap") {
+                        el.classList.toggle("hidden", ACTIVE_TAB !== "rekap");
+                    } else if (el.id === "mobTabRekap") {
+                        el.classList.remove("hidden");
+                        el.classList.add("flex");
+                    } else {
+                        el.classList.remove("hidden");
+                    }
+                });
             } else {
-                btn.className = "bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-2.5 py-2 rounded-xl text-xs font-bold transition shrink-0";
-                btn.innerText = "🔒 PIC";
-                btn.title = "Buka akses Trainer PIC";
+                if (picDot) picDot.classList.add("hidden");
                 mobGrid.className = "grid grid-cols-3 gap-1 max-w-md mx-auto";
-                picEls.forEach(el => el.classList.add("hidden"));
+                picEls.forEach(el => {
+                    el.classList.add("hidden");
+                    if (el.id === "mobTabRekap") el.classList.remove("flex");
+                });
             }
         }
 
@@ -729,10 +744,37 @@
             return list;
         }
 
+        function normalizeSheetDate(raw) {
+            if (!raw) return "";
+            const s = String(raw).trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+            const isoMatch = s.match(/^(\d{4}-\d{2}-\d{2})T/);
+            if (isoMatch) return isoMatch[1];
+            const dmyMatch = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+            if (dmyMatch) return `${dmyMatch[3]}-${dmyMatch[2].padStart(2, '0')}-${dmyMatch[1].padStart(2, '0')}`;
+            const parsed = new Date(s);
+            if (!isNaN(parsed.getTime()) && parsed.getFullYear() > 1970) {
+                return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}-${String(parsed.getDate()).padStart(2, '0')}`;
+            }
+            return s;
+        }
+
+        function normalizeSheetTime(raw) {
+            if (!raw) return "-";
+            const s = String(raw).trim();
+            const hhmm = s.match(/\b(\d{1,2}:\d{2})(?::\d{2})?\b/);
+            if (hhmm) return hhmm[1].padStart(5, '0');
+            return s;
+        }
+
         function formatShortDate(dateStr) {
-            if (!dateStr) return "-";
-            const [y, m, d] = dateStr.split("-").map(Number);
+            const norm = normalizeSheetDate(dateStr);
+            if (!norm) return "-";
+            const parts = norm.split("-").map(Number);
+            if (parts.length !== 3 || parts.some(isNaN)) return norm;
+            const [y, m, d] = parts;
             const dt = new Date(y, m - 1, d);
+            if (isNaN(dt.getTime())) return norm;
             return dt.toLocaleDateString("id-ID", { day: "2-digit", month: "short" });
         }
 
@@ -798,12 +840,12 @@
                         acc: Math.round(pos.coords.accuracy)
                     };
                     geoEl.innerText = `${CURRENT_GEO.lat}, ${CURRENT_GEO.lng} (±${CURRENT_GEO.acc}m)`;
-                    geoEl.className = "text-[11px] font-bold text-emerald-800 truncate";
+                    geoEl.className = "text-[11px] font-bold text-emerald-700 truncate";
                 },
                 () => {
                     CURRENT_GEO = null;
                     geoEl.innerText = "Izin lokasi belum aktif (opsional)";
-                    geoEl.className = "text-[11px] font-medium text-amber-700 truncate";
+                    geoEl.className = "text-[11px] font-medium text-sky-700 truncate";
                 },
                 { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }
             );
@@ -876,6 +918,8 @@
                 return;
             }
 
+            ACTIVE_TAB = tab;
+
             const views = {
                 form: document.getElementById("viewForm"),
                 wall: document.getElementById("viewWall"),
@@ -895,20 +939,22 @@
                 galeri: document.getElementById("mobTabGaleri")
             };
 
-            const deskActive = "bg-emerald-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition";
-            const deskInactive = "text-slate-700 hover:bg-white px-3.5 py-1.5 rounded-lg text-xs font-semibold transition";
-            const mobActive = "flex flex-col items-center justify-center py-1.5 rounded-xl bg-emerald-50 text-emerald-700 font-bold";
+            const deskActive = "bg-gradient-to-r from-sky-500 to-blue-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm border border-sky-400/40 transition";
+            const deskInactive = "text-slate-600 hover:bg-white/80 hover:text-sky-700 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition";
+            const mobActive = "flex flex-col items-center justify-center py-1.5 rounded-xl bg-sky-600 text-white font-bold border border-sky-500/40 shadow-xs";
             const mobInactive = "flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 font-semibold";
 
             Object.keys(views).forEach(k => {
+                const isPicOnlyBtn = (k === "rekap");
+                const picSuffix = isPicOnlyBtn ? (IS_TRAINER_PIC ? " pic-only" : " pic-only hidden") : "";
                 if (k === tab) {
                     views[k].classList.remove("hidden");
-                    if (deskBtns[k]) deskBtns[k].className = deskActive;
-                    if (mobBtns[k]) mobBtns[k].className = mobActive;
+                    if (deskBtns[k]) deskBtns[k].className = deskActive + picSuffix;
+                    if (mobBtns[k]) mobBtns[k].className = mobActive + picSuffix;
                 } else {
                     views[k].classList.add("hidden");
-                    if (deskBtns[k]) deskBtns[k].className = deskInactive;
-                    if (mobBtns[k]) mobBtns[k].className = mobInactive;
+                    if (deskBtns[k]) deskBtns[k].className = deskInactive + picSuffix;
+                    if (mobBtns[k]) mobBtns[k].className = mobInactive + picSuffix;
                 }
             });
 
@@ -934,10 +980,10 @@
         function updateOnlyMineButton() {
             const btn = document.getElementById("btnOnlyMine");
             if (ONLY_MINE_FILTER) {
-                btn.className = "bg-emerald-600 text-white border border-emerald-600 px-3 py-1.5 rounded-xl text-xs font-semibold transition";
+                btn.className = "bg-sky-600 text-white border border-sky-500 px-3 py-1.5 rounded-xl text-xs font-semibold transition";
                 btn.innerText = "👤 Milik Saya (Aktif)";
             } else {
-                btn.className = "bg-slate-100 hover:bg-emerald-50 text-slate-700 border border-slate-300 px-3 py-1.5 rounded-xl text-xs font-semibold transition";
+                btn.className = "bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 px-3 py-1.5 rounded-xl text-xs font-semibold transition";
                 btn.innerText = "👤 Milik Saya";
             }
         }
@@ -949,7 +995,7 @@
             const btnSakit = document.getElementById("btnStatusSAKIT");
             const btnIjin = document.getElementById("btnStatusIJIN");
 
-            const baseClass = "status-btn border border-slate-200 bg-white text-slate-600 rounded-xl py-2.5 px-1 text-center transition";
+            const baseClass = "status-btn border border-stone-200 bg-gradient-to-b from-white to-sky-50/50 text-slate-700 rounded-xl py-2.5 px-1 text-center transition";
             btnIn.className = baseClass;
             btnOut.className = baseClass;
             btnSakit.className = baseClass;
@@ -962,19 +1008,19 @@
             const photoLabel = document.getElementById("photoLabel");
 
             if (status === "IN") {
-                btnIn.className = "status-btn border-2 border-emerald-600 bg-emerald-50 text-emerald-800 rounded-xl py-2.5 px-1 text-center transition shadow-sm";
+                btnIn.className = "status-btn border-2 border-emerald-500 bg-emerald-50 text-emerald-800 rounded-xl py-2.5 px-1 text-center transition shadow-sm";
             } else if (status === "OUT") {
-                btnOut.className = "status-btn border-2 border-rose-600 bg-rose-50 text-rose-800 rounded-xl py-2.5 px-1 text-center transition shadow-sm";
+                btnOut.className = "status-btn border-2 border-rose-500 bg-rose-50 text-rose-800 rounded-xl py-2.5 px-1 text-center transition shadow-sm";
             } else if (status === "SAKIT") {
-                btnSakit.className = "status-btn border-2 border-amber-500 bg-amber-50 text-amber-900 rounded-xl py-2.5 px-1 text-center transition shadow-sm";
+                btnSakit.className = "status-btn border-2 border-amber-500 bg-amber-50 text-sky-800 rounded-xl py-2.5 px-1 text-center transition shadow-sm";
             } else if (status === "IJIN") {
-                btnIjin.className = "status-btn border-2 border-purple-600 bg-purple-50 text-purple-900 rounded-xl py-2.5 px-1 text-center transition shadow-sm";
+                btnIjin.className = "status-btn border-2 border-purple-500 bg-purple-50 text-purple-800 rounded-xl py-2.5 px-1 text-center transition shadow-sm";
             }
 
             if (status === "SAKIT" || status === "IJIN") {
                 extraBox.classList.remove("hidden");
                 topicWrapper.classList.add("hidden");
-                notesLabel.innerHTML = `Alasan ${status === "SAKIT" ? "Sakit" : "Ijin"} <span class="text-rose-500">* (Wajib diisi)</span>`;
+                notesLabel.innerHTML = `Alasan ${status === "SAKIT" ? "Sakit" : "Ijin"} <span class="text-slate-8000">* (Wajib diisi)</span>`;
                 notesInput.required = true;
                 notesInput.placeholder = status === "SAKIT"
                     ? "Contoh: Demam & flu, sudah konfirmasi ke store..."
@@ -1097,12 +1143,12 @@
                 if (matches.length > 0) {
                     list.innerHTML = matches.map(p => `
                         <div onclick="chooseParticipant('${p.fullName.replace(/'/g, "\\'")}')"
-                            class="px-3.5 py-2.5 hover:bg-emerald-50 cursor-pointer border-b border-slate-100 text-xs flex justify-between items-center">
+                            class="px-3.5 py-2.5 hover:bg-sky-50 cursor-pointer border-b border-slate-100 text-xs flex justify-between items-center">
                             <div>
-                                <div class="font-bold text-slate-900">${p.fullName} <span class="text-emerald-700 font-semibold">(${p.nickName})</span></div>
+                                <div class="font-bold text-slate-800">${p.fullName} <span class="text-sky-600 font-semibold">(${p.nickName})</span></div>
                                 <div class="text-[10px] text-slate-500">${p.position ? p.position + " • " : ""}${p.storeLocation}${p.group ? " • " + p.group : ""}</div>
                             </div>
-                            <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded font-semibold">Pilih</span>
+                            <span class="bg-sky-600 text-white text-[10px] px-2 py-0.5 rounded font-semibold">Pilih</span>
                         </div>
                     `).join("");
                     list.classList.remove("hidden");
@@ -1146,7 +1192,7 @@
                 storeEl.innerText = found.storeLocation || "-";
                 trainEl.innerText = found.trainingLocation || "-";
                 hrStatus.innerText = "✅ Terhubung";
-                hrStatus.className = "text-[9px] text-emerald-700 font-bold";
+                hrStatus.className = "text-[9px] text-sky-600 font-bold";
 
                 const today = getLocalDateStr();
                 const todayLogs = ALL_LOGS.filter(l => l.fullName.toLowerCase() === clean && matchesDateOrRange(l, today));
@@ -1248,14 +1294,14 @@
                 if (cell.type === "IN_ONLY") {
                     countH++;
                     return `<div class="shrink-0 bg-sky-950/80 border border-sky-500/50 rounded-lg px-2 py-1 text-[10px]">
-                        <div class="font-bold text-sky-300">${formatShortDate(dt)}</div>
+                        <div class="font-bold text-sky-700">${formatShortDate(dt)}</div>
                         <div class="text-[9px] text-sky-200">IN ${cell.inTime}</div>
                     </div>`;
                 }
                 if (cell.type === "SAKIT") {
                     countS++;
-                    return `<div class="shrink-0 bg-amber-950/80 border border-amber-500/50 rounded-lg px-2 py-1 text-[10px]">
-                        <div class="font-bold text-amber-300">${formatShortDate(dt)}</div>
+                    return `<div class="shrink-0 bg-amber-900/70 border border-amber-400/50 rounded-lg px-2 py-1 text-[10px]">
+                        <div class="font-bold text-sky-800">${formatShortDate(dt)}</div>
                         <div class="text-[9px] text-amber-200">🤒 Sakit</div>
                     </div>`;
                 }
@@ -1266,7 +1312,7 @@
                         <div class="text-[9px] text-purple-200">📝 Ijin</div>
                     </div>`;
                 }
-                return `<div class="shrink-0 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-[10px] opacity-60">
+                return `<div class="shrink-0 bg-slate-800/70 border border-slate-700 rounded-lg px-2 py-1 text-[10px] opacity-65">
                     <div class="font-bold text-slate-400">${formatShortDate(dt)}</div>
                     <div class="text-[9px] text-slate-500">-</div>
                 </div>`;
@@ -1278,24 +1324,109 @@
             document.getElementById("myTimelineStrip").innerHTML = chips.join("");
         }
 
+        let FETCH_PROGRESS_TIMER = null;
+        let FETCH_HIDE_TIMER = null;
+        let CURRENT_FETCH_PCT = 0;
+
+        function setFetchGauge(pct, statusText, detailText = "") {
+            const bar = document.getElementById("loadingBar");
+            const fill = document.getElementById("fetchGaugeFill");
+            const pctEl = document.getElementById("fetchGaugePctText");
+            const statusEl = document.getElementById("fetchGaugeStatusText");
+            const detailEl = document.getElementById("fetchGaugeDetailText");
+
+            if (FETCH_HIDE_TIMER) {
+                clearTimeout(FETCH_HIDE_TIMER);
+                FETCH_HIDE_TIMER = null;
+            }
+
+            const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+            CURRENT_FETCH_PCT = clamped;
+
+            bar.classList.remove("hidden");
+            fill.style.width = `${clamped}%`;
+            pctEl.innerText = `${clamped}%`;
+            if (statusText) statusEl.innerText = statusText;
+            if (detailEl) detailEl.innerText = detailText || "";
+        }
+
+        function startFetchGauge(initialLabel = "Menghubungkan ke server data...") {
+            if (FETCH_PROGRESS_TIMER) {
+                clearInterval(FETCH_PROGRESS_TIMER);
+                FETCH_PROGRESS_TIMER = null;
+            }
+            setFetchGauge(12, initialLabel, "Mengunduh payload");
+
+            FETCH_PROGRESS_TIMER = setInterval(() => {
+                if (CURRENT_FETCH_PCT < 85) {
+                    const step = CURRENT_FETCH_PCT < 45 ? 11 : CURRENT_FETCH_PCT < 70 ? 6 : 3;
+                    const nextPct = Math.min(85, CURRENT_FETCH_PCT + step);
+                    const phaseLabel = nextPct < 50
+                        ? "Mengambil data master & log..."
+                        : "Memproses respons JSON...";
+                    setFetchGauge(nextPct, phaseLabel, "Sinkronisasi aktif");
+                }
+            }, 260);
+        }
+
+        function completeFetchGauge(doneLabel = "Data berhasil dimuat", detailText = "") {
+            if (FETCH_PROGRESS_TIMER) {
+                clearInterval(FETCH_PROGRESS_TIMER);
+                FETCH_PROGRESS_TIMER = null;
+            }
+            setFetchGauge(100, doneLabel, detailText);
+            FETCH_HIDE_TIMER = setTimeout(() => {
+                document.getElementById("loadingBar").classList.add("hidden");
+                setFetchGauge(0, "Menyiapkan sinkronisasi data...", "");
+                document.getElementById("loadingBar").classList.add("hidden");
+            }, 700);
+        }
+
+        function failFetchGauge(errLabel = "Gagal memuat data") {
+            if (FETCH_PROGRESS_TIMER) {
+                clearInterval(FETCH_PROGRESS_TIMER);
+                FETCH_PROGRESS_TIMER = null;
+            }
+            setFetchGauge(100, errLabel, "Periksa koneksi");
+            const fill = document.getElementById("fetchGaugeFill");
+            fill.className = "h-full rounded-full bg-rose-500 transition-all duration-300 ease-out";
+            FETCH_HIDE_TIMER = setTimeout(() => {
+                fill.className = "h-full rounded-full bg-gradient-to-r from-sky-500 via-blue-500 to-cyan-400 transition-all duration-300 ease-out";
+                document.getElementById("loadingBar").classList.add("hidden");
+                setFetchGauge(0, "Menyiapkan sinkronisasi data...", "");
+                document.getElementById("loadingBar").classList.add("hidden");
+            }, 1400);
+        }
+
         function fetchAllData() {
-            document.getElementById("loadingBar").classList.remove("hidden");
+            startFetchGauge("Mengambil data absensi & peserta...");
 
             fetch(WEB_APP_URL)
-                .then(res => res.json())
+                .then(res => {
+                    setFetchGauge(88, "Membaca paket data server...", "Parsing JSON");
+                    return res.json();
+                })
                 .then(data => {
-                    document.getElementById("loadingBar").classList.add("hidden");
+                    setFetchGauge(95, "Merender tampilan & rekap...", "Menyusun UI");
                     MASTER_PESERTA = data.employees || [];
-                    ALL_LOGS = data.reports || [];
+                    ALL_LOGS = (data.reports || []).map(r => ({
+                        ...r,
+                        date: normalizeSheetDate(r.date),
+                        time: normalizeSheetTime(r.time)
+                    }));
                     populateGroupFilters();
                     syncHrFields(document.getElementById("fullNameInput").value);
                     renderAtAGlance();
                     renderWall();
                     if (IS_TRAINER_PIC) renderMatrixCalendar();
                     renderGallery();
+                    completeFetchGauge(
+                        "Data berhasil dimuat",
+                        `${MASTER_PESERTA.length} peserta • ${ALL_LOGS.length} log`
+                    );
                 })
                 .catch(err => {
-                    document.getElementById("loadingBar").classList.add("hidden");
+                    failFetchGauge("Gagal memuat data dari server");
                     console.error("Error fetch data:", err);
                 });
         }
@@ -1336,7 +1467,7 @@
             const btn = document.getElementById("submitBtn");
             btn.disabled = true;
             btn.innerText = "Menyimpan...";
-            document.getElementById("loadingBar").classList.remove("hidden");
+            startFetchGauge("Mengirim data absensi...");
 
             const payload = {
                 fullName: fullName,
@@ -1359,21 +1490,22 @@
             })
             .then(res => res.json())
             .then(resp => {
-                document.getElementById("loadingBar").classList.add("hidden");
                 btn.disabled = false;
                 btn.innerText = "🚀 Simpan Attendance & Post";
 
                 if (resp.status === "success") {
+                    completeFetchGauge("Absensi tersimpan", "Memperbarui data...");
                     alert("Berhasil disimpan!");
                     document.getElementById("notesInput").value = "";
                     clearSelectedPhoto();
                     fetchAllData();
                 } else {
+                    failFetchGauge("Gagal menyimpan data");
                     alert("Gagal menyimpan: " + (resp.message || "Error"));
                 }
             })
             .catch(() => {
-                document.getElementById("loadingBar").classList.add("hidden");
+                failFetchGauge("Gagal terhubung ke server");
                 btn.disabled = false;
                 btn.innerText = "🚀 Simpan Attendance & Post";
                 alert("Gagal terhubung ke server Apps Script.");
@@ -1447,23 +1579,23 @@
             document.getElementById("wallSubtitle").innerText = `Menampilkan ${filtered.length} aktivitas`;
 
             if (filtered.length === 0) {
-                grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 text-xs bg-white/80 rounded-2xl border border-slate-200">Belum ada postingan pada filter ini.</div>`;
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 text-xs bg-white/85 rounded-2xl border border-sky-200">Belum ada postingan pada filter ini.</div>`;
                 return;
             }
 
             grid.innerHTML = filtered.map(item => {
                 const meta = getPersonMeta(item.fullName, item);
-                let statusBadge = `<span class="bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full text-[10px] font-bold">🟢 IN</span>`;
-                let cardBorder = "border-emerald-200/90";
+                let statusBadge = `<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full text-[10px] font-bold">🟢 IN</span>`;
+                let cardBorder = "border-sky-200";
 
                 if (item.status === "OUT") {
-                    statusBadge = `<span class="bg-rose-100 text-rose-800 border border-rose-200 px-2 py-0.5 rounded-full text-[10px] font-bold">🔴 OUT</span>`;
-                    cardBorder = "border-rose-200/90";
+                    statusBadge = `<span class="bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-full text-[10px] font-bold">🔴 OUT</span>`;
+                    cardBorder = "border-sky-200";
                 } else if (item.status === "SAKIT") {
-                    statusBadge = `<span class="bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-full text-[10px] font-bold">🤒 SAKIT</span>`;
+                    statusBadge = `<span class="bg-amber-100 text-amber-200 border border-amber-300 px-2 py-0.5 rounded-full text-[10px] font-bold">🤒 SAKIT</span>`;
                     cardBorder = "border-amber-300";
                 } else if (item.status === "IJIN") {
-                    statusBadge = `<span class="bg-purple-100 text-purple-900 border border-purple-300 px-2 py-0.5 rounded-full text-[10px] font-bold">📝 IJIN</span>`;
+                    statusBadge = `<span class="bg-purple-100 text-purple-200 border border-purple-300 px-2 py-0.5 rounded-full text-[10px] font-bold">📝 IJIN</span>`;
                     cardBorder = "border-purple-300";
                 }
 
@@ -1474,12 +1606,12 @@
                 const geoParam = geoTag ? `${geoTag.lat},${geoTag.lng},${geoTag.acc || ''}` : "";
 
                 return `
-                    <div class="bg-white rounded-2xl border ${cardBorder} shadow-sm hover:shadow-md transition overflow-hidden flex flex-col justify-between">
+                    <div class="bg-white/95 rounded-2xl border ${cardBorder} shadow-sm shadow-sky-900/5 hover:border-sky-400 transition overflow-hidden flex flex-col justify-between">
                         <div>
                             <div class="p-3 border-b border-slate-100 flex justify-between items-start gap-2">
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-1.5">
-                                        <span class="font-extrabold text-slate-900 text-sm truncate">${displayNick}</span>
+                                        <span class="font-extrabold text-slate-800 text-sm truncate">${displayNick}</span>
                                         <span class="text-[10px] text-slate-400">• ${item.time}</span>
                                     </div>
                                     <div class="text-[10px] text-slate-500 truncate" title="${item.fullName}">${item.fullName}</div>
@@ -1489,39 +1621,39 @@
 
                             <div class="px-3 pt-2.5 flex flex-wrap items-center gap-1.5">
                                 ${meta.group && meta.group !== "-" ? `
-                                    <span class="bg-teal-100 text-teal-900 border border-teal-200 px-2 py-0.5 rounded-md text-[10px] font-bold">
+                                    <span class="bg-sky-100 text-sky-800 border border-sky-200 px-2 py-0.5 rounded-md text-[10px] font-bold">
                                         👥 ${meta.group}
                                     </span>
                                 ` : ``}
                                 ${item.topic && item.topic !== "N/A" ? `
-                                    <span class="bg-amber-100 text-amber-900 border border-amber-200 px-2 py-0.5 rounded-md text-[10px] font-bold">
+                                    <span class="bg-amber-50 text-sky-800 border border-sky-200 px-2 py-0.5 rounded-md text-[10px] font-bold">
                                         📚 ${item.topic}
                                     </span>
                                 ` : ``}
-                                <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md text-[10px] font-medium truncate max-w-full">
+                                <span class="bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 rounded-md text-[10px] font-medium truncate max-w-full">
                                     🏪 ${meta.storeLocation}
                                 </span>
                                 ${geoTag ? `
                                     <a href="${geoTag.mapsUrl}" target="_blank" rel="noopener"
-                                        class="bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 px-2 py-0.5 rounded-md text-[10px] font-semibold">
+                                        class="bg-amber-50 hover:bg-sky-100 text-sky-700 border border-sky-200 px-2 py-0.5 rounded-md text-[10px] font-semibold">
                                         📍 ${geoTag.lat}, ${geoTag.lng}
                                     </a>
                                 ` : ``}
                             </div>
 
                             <div class="p-3">
-                                <p class="text-xs text-slate-700 bg-slate-50/80 p-2.5 rounded-xl border border-slate-100 leading-relaxed">
+                                <p class="text-xs text-slate-800 bg-slate-50 p-2.5 rounded-xl border border-slate-200/80 leading-relaxed">
                                     ${cleanNotes !== "-" ? cleanNotes : `<span class="text-slate-400 italic">Tidak ada catatan tambahan</span>`}
                                 </p>
                             </div>
                         </div>
 
-                        <div class="px-3 py-2 bg-slate-50/70 border-t border-slate-100 flex justify-between items-center text-[10px] text-slate-500">
+                        <div class="px-3 py-2 bg-sky-50/60 border-t border-sky-100 flex justify-between items-center text-[10px] text-slate-500">
                             <span class="truncate">📍 ${meta.trainingLocation}</span>
                             ${thumb ? `
                                 <button type="button"
                                     onclick="openLightbox('${thumb}', '${displayNick} (${item.status}) - ${item.date}', '${safeNotes}', true, '${geoParam}')"
-                                    class="text-teal-700 hover:text-teal-900 font-bold flex items-center gap-1 shrink-0">
+                                    class="text-sky-600 hover:text-slate-800 font-bold flex items-center gap-1 shrink-0">
                                     📷 Lihat Foto
                                 </button>
                             ` : `<span>${item.date}</span>`}
@@ -1534,16 +1666,16 @@
         function renderMissingList(list) {
             const box = document.getElementById("missingListContainer");
             if (list.length === 0) {
-                box.innerHTML = `<div class="py-6 text-center text-emerald-700 font-bold">🎉 Semua peserta sudah tercatat!</div>`;
+                box.innerHTML = `<div class="py-6 text-center text-sky-600 font-bold">🎉 Semua peserta sudah tercatat!</div>`;
                 return;
             }
             box.innerHTML = list.map(p => `
                 <div class="py-2 flex justify-between items-center gap-2">
                     <div class="min-w-0">
-                        <div class="font-bold text-slate-900 truncate">${p.fullName} <span class="text-emerald-700">(${p.nickName})</span></div>
+                        <div class="font-bold text-slate-800 truncate">${p.fullName} <span class="text-sky-600">(${p.nickName})</span></div>
                         <div class="text-[10px] text-slate-500 truncate">${p.position ? p.position + " • " : ""}${p.storeLocation}${p.group ? " • " + p.group : ""}</div>
                     </div>
-                    <span class="shrink-0 text-[10px] bg-rose-100 text-rose-700 font-bold px-2 py-0.5 rounded-full">Belum Ada</span>
+                    <span class="shrink-0 text-[10px] bg-rose-50 text-rose-700 border border-rose-200 font-bold px-2 py-0.5 rounded-full">Belum Ada</span>
                 </div>
             `).join("");
         }
@@ -1669,10 +1801,10 @@
 
             thead.innerHTML = `
                 <tr>
-                    <th class="p-3 sticky left-0 z-30 bg-emerald-900 min-w-[165px] border-r border-emerald-700">Peserta (Nick)</th>
-                    <th class="p-3 min-w-[125px] bg-emerald-800 border-r border-emerald-700">Store / Group</th>
-                    ${dates.map(dt => `<th class="p-2.5 text-center min-w-[90px] border-r border-emerald-700 whitespace-nowrap">${formatShortDate(dt)}</th>`).join("")}
-                    <th class="p-3 text-center min-w-[105px] bg-emerald-900">Ringkasan</th>
+                    <th class="p-3 sticky left-0 z-30 bg-sky-800 min-w-[165px] border-r border-sky-600">Peserta (Nick)</th>
+                    <th class="p-3 min-w-[125px] bg-sky-700 border-r border-sky-600">Store / Group</th>
+                    ${dates.map(dt => `<th class="p-2.5 text-center min-w-[90px] border-r border-sky-600 whitespace-nowrap">${formatShortDate(dt)}</th>`).join("")}
+                    <th class="p-3 text-center min-w-[105px] bg-sky-800">Ringkasan</th>
                 </tr>
             `;
 
@@ -1689,27 +1821,27 @@
                     if (cell.type === "COMPLETE") {
                         countH++;
                         return `
-                            <td class="p-1.5 text-center border-r border-slate-200 bg-emerald-50/70">
-                                <div class="text-[10px] font-bold text-emerald-900">IN ${cell.inTime}</div>
-                                <div class="text-[10px] font-semibold text-rose-700">OUT ${cell.outTime}</div>
+                            <td class="p-1.5 text-center border-r border-sky-200/70 bg-emerald-50/80">
+                                <div class="text-[10px] font-bold text-slate-800">IN ${cell.inTime}</div>
+                                <div class="text-[10px] font-semibold text-rose-600">OUT ${cell.outTime}</div>
                             </td>
                         `;
                     }
                     if (cell.type === "IN_ONLY") {
                         countH++;
                         return `
-                            <td class="p-1.5 text-center border-r border-slate-200 bg-sky-50/80">
-                                <div class="text-[10px] font-bold text-sky-900">IN ${cell.inTime}</div>
-                                <div class="text-[9px] text-sky-600 italic">blm OUT</div>
+                            <td class="p-1.5 text-center border-r border-sky-200/70 bg-sky-50/80">
+                                <div class="text-[10px] font-bold text-sky-700">IN ${cell.inTime}</div>
+                                <div class="text-[9px] text-sky-400 italic">blm OUT</div>
                             </td>
                         `;
                     }
                     if (cell.type === "OUT_ONLY") {
                         countH++;
                         return `
-                            <td class="p-1.5 text-center border-r border-slate-200 bg-rose-50/70">
+                            <td class="p-1.5 text-center border-r border-sky-200/70 bg-rose-50/70">
                                 <div class="text-[9px] text-slate-400 italic">tanpa IN</div>
-                                <div class="text-[10px] font-bold text-rose-800">OUT ${cell.outTime}</div>
+                                <div class="text-[10px] font-bold text-sky-600">OUT ${cell.outTime}</div>
                             </td>
                         `;
                     }
@@ -1721,8 +1853,8 @@
                         const geoParam = geoTag ? `${geoTag.lat},${geoTag.lng},${geoTag.acc || ''}` : "";
                         return `
                             <td onclick="openLightbox('${thumb}', '${p.nickName} - SAKIT (${dt})', '${safeNotes}', ${Boolean(thumb)}, '${geoParam}')"
-                                class="p-1.5 text-center border-r border-slate-200 bg-amber-100/80 cursor-pointer hover:bg-amber-200/80 transition">
-                                <span class="text-[10px] font-extrabold text-amber-950">🤒 SAKIT</span>
+                                class="p-1.5 text-center border-r border-sky-200/70 bg-amber-100/80 cursor-pointer hover:bg-amber-200/80 transition">
+                                <span class="text-[10px] font-extrabold text-amber-200">🤒 SAKIT</span>
                             </td>
                         `;
                     }
@@ -1734,28 +1866,28 @@
                         const geoParam = geoTag ? `${geoTag.lat},${geoTag.lng},${geoTag.acc || ''}` : "";
                         return `
                             <td onclick="openLightbox('${thumb}', '${p.nickName} - IJIN (${dt})', '${safeNotes}', ${Boolean(thumb)}, '${geoParam}')"
-                                class="p-1.5 text-center border-r border-slate-200 bg-purple-100/80 cursor-pointer hover:bg-purple-200/80 transition">
-                                <span class="text-[10px] font-extrabold text-purple-950">📝 IJIN</span>
+                                class="p-1.5 text-center border-r border-sky-200/70 bg-purple-100/80 cursor-pointer hover:bg-purple-200/80 transition">
+                                <span class="text-[10px] font-extrabold text-purple-200">📝 IJIN</span>
                             </td>
                         `;
                     }
-                    return `<td class="p-1.5 text-center border-r border-slate-200 text-slate-300 text-[10px]">-</td>`;
+                    return `<td class="p-1.5 text-center border-r border-sky-200/70 text-slate-300 text-[10px]">-</td>`;
                 }).join("");
 
                 return `
-                    <tr class="hover:bg-slate-50">
+                    <tr class="hover:bg-sky-50/80">
                         <td class="p-2.5 sticky left-0 z-10 bg-white border-r border-slate-200">
-                            <div class="font-bold text-slate-900 truncate max-w-[155px]" title="${p.fullName}">${p.fullName}</div>
-                            <div class="text-[10px] text-emerald-700 font-semibold">${p.nickName}${p.position && p.position !== "-" ? " • " + p.position : ""}</div>
+                            <div class="font-bold text-slate-800 truncate max-w-[155px]" title="${p.fullName}">${p.fullName}</div>
+                            <div class="text-[10px] text-sky-600 font-semibold">${p.nickName}${p.position && p.position !== "-" ? " • " + p.position : ""}</div>
                         </td>
-                        <td class="p-2.5 text-slate-600 border-r border-slate-200 text-[11px] truncate max-w-[130px]" title="${p.storeLocation}">
+                        <td class="p-2.5 text-slate-600 border-r border-sky-200/70 text-[11px] truncate max-w-[130px]" title="${p.storeLocation}">
                             <div class="truncate">${p.storeLocation}</div>
-                            ${p.group && p.group !== "-" ? `<div class="text-[10px] font-bold text-teal-700 truncate">${p.group}</div>` : ``}
+                            ${p.group && p.group !== "-" ? `<div class="text-[10px] font-bold text-sky-600 truncate">${p.group}</div>` : ``}
                         </td>
                         ${cellsHtml}
                         <td class="p-2 text-center font-bold text-[10px] whitespace-nowrap bg-slate-50">
-                            <span class="text-emerald-700">${countH}H</span> •
-                            <span class="text-amber-700">${countS}S</span> •
+                            <span class="text-sky-600">${countH}H</span> •
+                            <span class="text-sky-700">${countS}S</span> •
                             <span class="text-purple-700">${countI}I</span>
                         </td>
                     </tr>
@@ -1837,7 +1969,7 @@
 
             if (photos.length === 0) {
                 grid.innerHTML = `
-                    <div class="col-span-full text-center py-12 text-slate-400 text-xs bg-slate-50 rounded-2xl border border-slate-200">
+                    <div class="col-span-full text-center py-12 text-slate-400 text-xs bg-slate-50 rounded-2xl border border-sky-200">
                         Tidak ada foto pada filter ini. Klik <b>"Semua"</b> untuk melihat seluruh foto.
                     </div>
                 `;
@@ -1858,11 +1990,11 @@
                 if (item.status === "IJIN") badgeCls = "bg-purple-600 text-white";
 
                 const geoAccuracyCls = geoTag && geoTag.acc && geoTag.acc > 40
-                    ? "bg-amber-50 text-amber-900 border-amber-200"
-                    : "bg-sky-50 text-sky-900 border-sky-200";
+                    ? "bg-amber-50 text-sky-800 border-sky-200"
+                    : "bg-sky-50 text-sky-700 border-sky-200";
 
                 return `
-                    <div class="group bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
+                    <div class="group bg-white rounded-2xl border border-sky-200 shadow-sm hover:border-sky-400 transition overflow-hidden flex flex-col">
                         <div class="relative h-44 bg-slate-100 overflow-hidden cursor-pointer"
                             onclick="openLightbox('${thumb}', '${displayNick} (${item.status}) - ${item.date} ${item.time}', '${safeNotes}', true, '${geoParam}')">
                             <img src="${thumb}" alt="Dokumentasi" loading="lazy"
@@ -1876,9 +2008,9 @@
                         </div>
                         <div class="p-3 space-y-1.5 flex-1 flex flex-col justify-between">
                             <div class="space-y-1">
-                                <div class="font-bold text-slate-900 text-xs truncate">${displayNick} <span class="font-normal text-slate-500">(${meta.storeLocation})</span></div>
-                                ${meta.group && meta.group !== "-" ? `<div class="text-[10px] font-bold text-teal-700">👥 ${meta.group}</div>` : ``}
-                                ${item.topic && item.topic !== "N/A" ? `<div class="text-[10px] font-semibold text-amber-800">📚 ${item.topic}</div>` : ``}
+                                <div class="font-bold text-slate-800 text-xs truncate">${displayNick} <span class="font-normal text-slate-500">(${meta.storeLocation})</span></div>
+                                ${meta.group && meta.group !== "-" ? `<div class="text-[10px] font-bold text-sky-600">👥 ${meta.group}</div>` : ``}
+                                ${item.topic && item.topic !== "N/A" ? `<div class="text-[10px] font-semibold text-sky-800">📚 ${item.topic}</div>` : ``}
                                 ${geoTag ? `
                                     <a href="${geoTag.mapsUrl}" target="_blank" rel="noopener"
                                         class="inline-flex items-center gap-1 ${geoAccuracyCls} border px-2 py-0.5 rounded-md text-[10px] font-bold hover:opacity-85 transition">
@@ -1888,7 +2020,7 @@
                                     <span class="inline-block text-[10px] text-slate-400 italic">📍 Tanpa geotag GPS</span>
                                 `}
                             </div>
-                            <p class="text-[11px] text-slate-600 line-clamp-2 pt-1 border-t border-slate-100">${cleanNotes}</p>
+                            <p class="text-[11px] text-slate-600 line-clamp-2 pt-1 border-t border-sky-100">${cleanNotes}</p>
                         </div>
                     </div>
                 `;
