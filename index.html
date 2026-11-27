@@ -2,42 +2,60 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Attendance & Training Wall - Digimap</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Digimap Training Attendance & Wall</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
-<body class="min-h-screen bg-gradient-to-br from-slate-50 via-emerald-50/60 to-teal-100/70 text-slate-900 font-sans p-4 sm:p-6">
+<body class="min-h-screen bg-gradient-to-br from-slate-50 via-emerald-50/60 to-teal-100/70 text-slate-900 font-sans pb-24 lg:pb-8 pt-3 px-3 sm:px-6">
 
-    <div class="container mx-auto max-w-7xl space-y-6">
-        
-        <!-- TOP NAVBAR & LIVE CLOCK -->
-        <header class="flex flex-col md:flex-row justify-between items-center gap-4 bg-white/90 backdrop-blur-md p-4 rounded-2xl border border-emerald-200/80 shadow-sm">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+    <div class="container mx-auto max-w-6xl space-y-3.5">
+
+        <!-- TOP HEADER + WIDGET CUACA + TOMBOL MODE PIC -->
+        <header class="flex items-center justify-between gap-2.5 bg-white/95 backdrop-blur-md p-3.5 sm:p-4 rounded-2xl border border-emerald-200/80 shadow-sm">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
                     📋
                 </div>
-                <div>
-                    <h1 class="font-extrabold text-slate-900 tracking-tight text-base sm:text-lg">Digimap Training Attendance & Wall</h1>
-                    <p class="text-xs text-slate-500">Absensi Harian, Kalender Batch Training & Dokumentasi Materi</p>
+                <div class="min-w-0">
+                    <h1 class="font-extrabold text-slate-900 tracking-tight text-sm sm:text-lg truncate">Digimap Training Portal</h1>
+                    <p class="text-[11px] text-slate-500 truncate">Attendance, Live Wall & Dokumentasi</p>
                 </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-3">
-                <!-- Live Clock -->
-                <div class="bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 rounded-xl text-right">
-                    <div id="liveClock" class="text-sm font-extrabold text-emerald-800 tracking-wider">00:00:00 WIB</div>
-                    <div id="liveDateText" class="text-[10px] text-emerald-600 font-medium">-</div>
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <!-- Widget Cuaca -->
+                <div id="weatherWidget" onclick="loadWeather(true)" title="Klik untuk perbarui cuaca"
+                    class="cursor-pointer bg-sky-50/90 hover:bg-sky-100/80 border border-sky-200 px-2.5 sm:px-3 py-1.5 rounded-xl flex items-center gap-2 transition">
+                    <span id="weatherIcon" class="text-xl leading-none">⛅</span>
+                    <div class="text-right">
+                        <div class="text-xs sm:text-sm font-extrabold text-sky-950" id="weatherTemp">--°C</div>
+                        <div id="weatherDesc" class="text-[10px] text-sky-700 font-medium truncate max-w-[90px] sm:max-w-[110px]">Memuat cuaca...</div>
+                    </div>
                 </div>
 
-                <!-- Navigasi View -->
-                <div class="flex gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
-                    <button onclick="switchTab('wall')" id="btnTabWall" class="bg-emerald-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition">
-                        🧱 Live Wall & Submit
+                <!-- Tombol Akses Trainer PIC -->
+                <button type="button" id="picAccessBtn" onclick="handlePicButtonClick()"
+                    class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-2.5 py-2 rounded-xl text-xs font-bold transition shrink-0"
+                    title="Akses Trainer PIC">
+                    🔒 PIC
+                </button>
+
+                <!-- Navigasi Desktop -->
+                <nav class="hidden lg:flex gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                    <button onclick="switchTab('form')" id="deskTabForm" class="bg-emerald-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition">
+                        ✍️ Absen & Submit
                     </button>
-                    <button onclick="switchTab('rekap')" id="btnTabRekap" class="text-slate-700 hover:bg-white px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
-                        📅 Kalender Matrix Batch
+                    <button onclick="switchTab('wall')" id="deskTabWall" class="text-slate-700 hover:bg-white px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
+                        🧱 Live Wall
                     </button>
-                </div>
+                    <button onclick="switchTab('rekap')" id="deskTabRekap" class="pic-only hidden text-slate-700 hover:bg-white px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
+                        📅 Kalender Batch
+                    </button>
+                    <button onclick="switchTab('galeri')" id="deskTabGaleri" class="text-slate-700 hover:bg-white px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
+                        🖼️ Galeri Foto
+                    </button>
+                </nav>
             </div>
         </header>
 
@@ -46,357 +64,645 @@
             <div class="bg-gradient-to-r from-emerald-500 via-teal-500 to-lime-500 h-full w-3/4 animate-pulse"></div>
         </div>
 
-        <!-- === VIEW 1: SUBMIT FORM + LIVE PADLET WALL === -->
-        <div id="viewWall" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            
-            <!-- KOLOM KIRI (4 KOLOM): PROFIL PESERTA & FORM SUBMIT -->
-            <div class="lg:col-span-4 space-y-5 lg:sticky lg:top-6">
-                
-                <!-- Kartu Form Attendance -->
-                <div class="bg-white/95 backdrop-blur-md rounded-2xl border border-emerald-200/80 shadow-md shadow-emerald-900/5 overflow-hidden">
-                    <div class="bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-600 text-white px-5 py-3.5 flex justify-between items-center">
-                        <h2 class="font-bold text-xs uppercase tracking-wider flex items-center gap-2">
-                            <span>✍️</span> Form Attendance & Post
-                        </h2>
-                        <span id="todayStatusBadge" class="text-[10px] bg-white/20 px-2.5 py-0.5 rounded-full font-semibold">
-                            Pilih Nama
-                        </span>
+        <!-- ========================================================= -->
+        <!-- AT-A-GLANCE ATTENDANCE STRIP (KHUSUS TRAINER PIC)         -->
+        <!-- ========================================================= -->
+        <div id="atAGlanceBar" class="pic-only hidden bg-white/95 backdrop-blur-md border border-emerald-200/90 rounded-2xl p-3 sm:px-4 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="flex items-center gap-3 min-w-0 flex-1">
+                    <div class="bg-gradient-to-br from-emerald-600 to-teal-600 text-white rounded-xl px-3 py-2 text-center shrink-0 shadow-sm min-w-[62px]">
+                        <div id="glancePct" class="text-sm sm:text-base font-extrabold leading-none">0%</div>
+                        <div class="text-[9px] uppercase tracking-wider opacity-90 mt-0.5">Tercatat</div>
                     </div>
-
-                    <form id="attendanceForm" class="p-5 space-y-4">
-                        <!-- 1. Input Full Name (Auto-fill Trigger) -->
-                        <div>
-                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
-                                Full Name <span class="text-rose-500">*</span>
-                            </label>
-                            <div class="relative">
-                                <input type="text" id="fullNameInput" required autocomplete="off"
-                                    placeholder="Ketik Full Name peserta..."
-                                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-medium text-slate-900 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                                <div id="autocompleteList" class="hidden absolute left-0 right-0 bg-white border border-emerald-200 rounded-xl mt-1 max-h-52 overflow-y-auto z-50 shadow-xl"></div>
-                            </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                            <span class="text-xs sm:text-sm font-extrabold text-slate-900">
+                                Sudah Absen: <span id="glanceDone" class="text-emerald-700">0</span> / <span id="glanceTotal">0</span>
+                            </span>
+                            <button type="button" onclick="toggleMissingModal()"
+                                class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition cursor-pointer">
+                                ⚠️ Belum: <span id="glancePending">0</span> ↗
+                            </button>
                         </div>
-
-                        <!-- 2. Kotak Auto-Fill HR (Nick Name, Store Location, Training Location) -->
-                        <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-xl p-3 space-y-2.5 text-xs">
-                            <div class="flex justify-between items-center border-b border-emerald-200/60 pb-1.5">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Auto-Fill Data HR</span>
-                                <span id="hrMatchStatus" class="text-[10px] text-slate-400">Menunggu Full Name</span>
-                            </div>
-                            <div class="grid grid-cols-2 gap-2">
-                                <div class="bg-white p-2 rounded-lg border border-emerald-100">
-                                    <span class="block text-[9px] uppercase font-bold text-slate-400">Nick Name</span>
-                                    <span id="valNickName" class="font-bold text-emerald-950 truncate block">-</span>
-                                </div>
-                                <div class="bg-white p-2 rounded-lg border border-emerald-100">
-                                    <span class="block text-[9px] uppercase font-bold text-slate-400">Training Location</span>
-                                    <span id="valTrainingLocation" class="font-bold text-emerald-950 truncate block">-</span>
-                                </div>
-                            </div>
-                            <div class="bg-white p-2 rounded-lg border border-emerald-100">
-                                <span class="block text-[9px] uppercase font-bold text-slate-400">Store Location</span>
-                                <span id="valStoreLocation" class="font-bold text-emerald-950 truncate block">-</span>
-                            </div>
+                        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden mt-1.5 border border-slate-200/70">
+                            <div id="glanceProgressBar" class="bg-gradient-to-r from-emerald-500 to-teal-500 h-full transition-all duration-300" style="width: 0%"></div>
                         </div>
+                    </div>
+                </div>
 
-                        <!-- 3. Pilihan Submit (4 Status: IN / OUT / SAKIT / IJIN) -->
-                        <div>
-                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                                Status Kehadiran <span class="text-rose-500">*</span>
-                            </label>
-                            <input type="hidden" id="selectedStatus" value="IN">
-                            <div class="grid grid-cols-4 gap-2">
-                                <button type="button" onclick="selectStatus('IN')" id="btnStatusIN"
-                                    class="status-btn border-2 border-emerald-600 bg-emerald-50 text-emerald-800 rounded-xl py-2.5 px-1.5 text-center transition shadow-sm">
-                                    <div class="text-base">🟢</div>
-                                    <div class="text-[11px] font-extrabold mt-0.5">IN</div>
-                                </button>
-                                <button type="button" onclick="selectStatus('OUT')" id="btnStatusOUT"
-                                    class="status-btn border border-slate-200 bg-white hover:bg-rose-50 text-slate-600 rounded-xl py-2.5 px-1.5 text-center transition">
-                                    <div class="text-base">🔴</div>
-                                    <div class="text-[11px] font-extrabold mt-0.5">OUT</div>
-                                </button>
-                                <button type="button" onclick="selectStatus('SAKIT')" id="btnStatusSAKIT"
-                                    class="status-btn border border-slate-200 bg-white hover:bg-amber-50 text-slate-600 rounded-xl py-2.5 px-1.5 text-center transition">
-                                    <div class="text-base">🤒</div>
-                                    <div class="text-[11px] font-extrabold mt-0.5">SAKIT</div>
-                                </button>
-                                <button type="button" onclick="selectStatus('IJIN')" id="btnStatusIJIN"
-                                    class="status-btn border border-slate-200 bg-white hover:bg-purple-50 text-slate-600 rounded-xl py-2.5 px-1.5 text-center transition">
-                                    <div class="text-base">📝</div>
-                                    <div class="text-[11px] font-extrabold mt-0.5">IJIN</div>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- 4. Opsi Khusus SAKIT / IJIN (Rentang Tanggal & Penanda Input by Trainer PIC) -->
-                        <div id="absenceExtraBox" class="hidden bg-amber-50/80 border border-amber-200 rounded-xl p-3.5 space-y-3">
-                            <div class="flex justify-between items-center">
-                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800">Detail Ketidakhadiran</span>
-                                <span id="absenceDurationBadge" class="text-[10px] bg-amber-200/80 text-amber-950 px-2 py-0.5 rounded-full font-bold">1 Hari</span>
-                            </div>
-
-                            <div class="grid grid-cols-2 gap-2">
-                                <div>
-                                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Dari Tanggal</label>
-                                    <input type="date" id="absenceStartDate" onchange="updateAbsenceDuration()"
-                                        class="w-full bg-white border border-amber-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800">
-                                </div>
-                                <div>
-                                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Sampai Tanggal</label>
-                                    <input type="date" id="absenceEndDate" onchange="updateAbsenceDuration()"
-                                        class="w-full bg-white border border-amber-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800">
-                                </div>
-                            </div>
-
-                            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer pt-0.5">
-                                <input type="checkbox" id="byTrainerCheck" checked class="rounded text-emerald-600 focus:ring-emerald-500">
-                                <span>Diinputkan oleh Trainer PIC (atas nama peserta)</span>
-                            </label>
-                        </div>
-
-                        <!-- 5. Pilihan Materi / Topic -->
-                        <div id="topicWrapper">
-                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
-                                Materi / Topic <span class="text-rose-500">*</span>
-                            </label>
-                            <select id="topicSelect" required onchange="handleTopicChange(this)"
-                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-800 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                                <optgroup label="Customer Experience & Sales">
-                                    <option value="ACE">ACE</option>
-                                </optgroup>
-                                <optgroup label="Product & Workshop">
-                                    <option value="Mass 1">Mass 1</option>
-                                    <option value="Mass 2">Mass 2</option>
-                                    <option value="Mass 3">Mass 3</option>
-                                    <option value="Accessories Workshop">Accessories Workshop</option>
-                                </optgroup>
-                                <optgroup label="iPhone, iPad & iOS">
-                                    <option value="iPhone Family">iPhone Family</option>
-                                    <option value="iPad Family">iPad Family</option>
-                                    <option value="iOS & iPadOS">iOS & iPadOS</option>
-                                    <option value="New Basic Technology">New Basic Technology</option>
-                                </optgroup>
-                                <optgroup label="Mac & Apple Watch">
-                                    <option value="Mac Family">Mac Family</option>
-                                    <option value="MacOS">MacOS</option>
-                                    <option value="Apple Watch & Watch OS">Apple Watch & Watch OS</option>
-                                </optgroup>
-                                <optgroup label="Lainnya">
-                                    <option value="OTHER">Other (Ketik manual...)</option>
-                                </optgroup>
-                            </select>
-                            <input type="text" id="topicOtherInput" placeholder="Tuliskan nama materi / topic..."
-                                class="hidden mt-2 w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                        </div>
-
-                        <!-- 6. Catatan / Alasan -->
-                        <div>
-                            <label id="notesLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
-                                Catatan / Insight (Opsional)
-                            </label>
-                            <textarea id="notesInput" rows="2" placeholder="Tulis catatan kehadiran atau ringkasan materi hari ini..."
-                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none resize-none"></textarea>
-                        </div>
-
-                        <!-- 7. Upload Foto (Maks 2 MB - Opsional) -->
-                        <div>
-                            <label id="photoLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
-                                Foto Selfie / Bukti (Maks 2 MB - Opsional)
-                            </label>
-                            <input type="file" id="photoFile" accept="image/*"
-                                class="w-full bg-slate-50 border border-slate-300 text-slate-700 rounded-xl p-2 text-xs file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700">
-                        </div>
-
-                        <button type="submit" id="submitBtn"
-                            class="w-full bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 hover:opacity-95 text-white font-bold py-3 rounded-xl transition text-xs uppercase tracking-wider shadow-md shadow-emerald-600/20">
-                            🚀 Post ke Wall & Simpan
-                        </button>
-                    </form>
+                <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+                    <div class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 bg-slate-50 border border-slate-200 px-2.5 py-1.5 rounded-xl">
+                        <span>IN <strong id="glanceIn" class="text-emerald-700">0</strong></span>
+                        <span class="text-slate-300">•</span>
+                        <span>OUT <strong id="glanceOut" class="text-rose-700">0</strong></span>
+                        <span class="text-slate-300">•</span>
+                        <span>S/I <strong id="glanceAbsence" class="text-amber-700">0</strong></span>
+                    </div>
+                    <select id="glanceGroupSelect" onchange="syncGroupFilter(this.value)"
+                        class="bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="ALL">Semua GROUP</option>
+                    </select>
                 </div>
             </div>
-
-            <!-- KOLOM KANAN (8 KOLOM): LIVE WALL PENGGANTI PADLET -->
-            <div class="lg:col-span-8 space-y-4">
-                
-                <!-- Ringkasan Live Counter (4 Kartu) -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div class="bg-white/90 border border-emerald-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between">
-                        <div>
-                            <span class="text-[10px] font-bold uppercase text-emerald-700 block">Hadir (IN)</span>
-                            <span id="countIn" class="text-xl font-extrabold text-emerald-950">0</span>
-                        </div>
-                        <span class="text-2xl">🟢</span>
-                    </div>
-                    <div class="bg-white/90 border border-rose-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between">
-                        <div>
-                            <span class="text-[10px] font-bold uppercase text-rose-700 block">Selesai (OUT)</span>
-                            <span id="countOut" class="text-xl font-extrabold text-rose-950">0</span>
-                        </div>
-                        <span class="text-2xl">🔴</span>
-                    </div>
-                    <div class="bg-white/90 border border-amber-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between">
-                        <div>
-                            <span class="text-[10px] font-bold uppercase text-amber-700 block">Sakit</span>
-                            <span id="countSakit" class="text-xl font-extrabold text-amber-950">0</span>
-                        </div>
-                        <span class="text-2xl">🤒</span>
-                    </div>
-                    <div class="bg-white/90 border border-purple-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between">
-                        <div>
-                            <span class="text-[10px] font-bold uppercase text-purple-700 block">Ijin</span>
-                            <span id="countIjin" class="text-xl font-extrabold text-purple-950">0</span>
-                        </div>
-                        <span class="text-2xl">📝</span>
-                    </div>
-                </div>
-
-                <!-- Bar Filter Wall ala Padlet -->
-                <div class="bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-2xl p-4 shadow-sm space-y-3">
-                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                        <div>
-                            <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-2">
-                                <span>🧱</span> Live Training Wall
-                            </h3>
-                            <p id="wallSubtitle" class="text-[11px] text-slate-500">Menampilkan postingan kehadiran & materi peserta</p>
-                        </div>
-                        <button onclick="fetchAllData()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-semibold transition">
-                            🔄 Refresh Wall
-                        </button>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-                        <!-- Filter Tanggal -->
-                        <input type="date" id="filterWallDate" onchange="renderWall()"
-                            class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-
-                        <!-- Filter Status -->
-                        <select id="filterWallStatus" onchange="renderWall()"
-                            class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                            <option value="ALL">Semua Status</option>
-                            <option value="IN">🟢 Hanya IN</option>
-                            <option value="OUT">🔴 Hanya OUT</option>
-                            <option value="SAKIT">🤒 Hanya SAKIT</option>
-                            <option value="IJIN">📝 Hanya IJIN</option>
-                        </select>
-
-                        <!-- Filter Materi -->
-                        <select id="filterWallTopic" onchange="renderWall()"
-                            class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                            <option value="ALL">Semua Materi / Topic</option>
-                            <option value="ACE">ACE</option>
-                            <option value="Mass 1">Mass 1</option>
-                            <option value="Mass 2">Mass 2</option>
-                            <option value="Mass 3">Mass 3</option>
-                            <option value="Accessories Workshop">Accessories Workshop</option>
-                            <option value="iPhone Family">iPhone Family</option>
-                            <option value="iPad Family">iPad Family</option>
-                            <option value="iOS & iPadOS">iOS & iPadOS</option>
-                            <option value="New Basic Technology">New Basic Technology</option>
-                            <option value="Mac Family">Mac Family</option>
-                            <option value="MacOS">MacOS</option>
-                            <option value="Apple Watch & Watch OS">Apple Watch & Watch OS</option>
-                            <option value="N/A">N/A (Sakit / Ijin)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Grid Kartu Padlet -->
-                <div id="wallGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-                    <div class="col-span-full text-center py-12 text-slate-500 text-xs bg-white/80 rounded-2xl border border-slate-200">
-                        Memuat dinding aktivitas peserta...
-                    </div>
-                </div>
-            </div>
-
         </div>
 
-        <!-- === VIEW 2: KALENDER MATRIX MENYAMPING KE KANAN === -->
-        <div id="viewRekap" class="hidden bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 border-b border-slate-200 pb-4">
-                <div>
-                    <h3 class="font-extrabold text-slate-900 text-sm uppercase tracking-wider">📅 Kalender Matrix Kehadiran Batch Training</h3>
-                    <p class="text-xs text-slate-500">Menampilkan jam masuk (IN), jam keluar (OUT), serta status Sakit/Ijin menyamping per tanggal</p>
+        <!-- ========================================================= -->
+        <!-- VIEW 1: FORM ABSENSI & REKAP PERSONAL SEJAK AWAL JOIN     -->
+        <!-- ========================================================= -->
+        <section id="viewForm" class="max-w-xl mx-auto space-y-4">
+            <div class="bg-white/95 backdrop-blur-md rounded-2xl border border-emerald-200/80 shadow-md shadow-emerald-900/5 overflow-hidden">
+                <div class="bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-600 text-white px-4 py-3 flex justify-between items-center">
+                    <h2 class="font-bold text-xs uppercase tracking-wider flex items-center gap-1.5">
+                        <span>✍️</span> Form Attendance & Post
+                    </h2>
+                    <span id="todayStatusBadge" class="text-[10px] bg-white/20 px-2.5 py-0.5 rounded-full font-semibold">
+                        Pilih Nama
+                    </span>
                 </div>
 
-                <!-- Filter Rentang Tanggal Training Berjalan -->
-                <div class="flex flex-wrap items-center gap-2">
-                    <div class="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs">
+                <form id="attendanceForm" class="p-4 space-y-3.5">
+                    <!-- 1. Full Name -->
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
+                            Full Name <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <input type="text" id="fullNameInput" required autocomplete="off"
+                                placeholder="Ketik Full Name peserta..."
+                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm sm:text-xs font-medium text-slate-900 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            <div id="autocompleteList" class="hidden absolute left-0 right-0 bg-white border border-emerald-200 rounded-xl mt-1 max-h-52 overflow-y-auto z-50 shadow-xl"></div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Auto-Fill Data HR -->
+                    <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-xl px-3 py-2 text-xs space-y-1">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[9px] font-bold uppercase tracking-wider text-emerald-700">Data HR Otomatis</span>
+                            <span id="hrMatchStatus" class="text-[9px] text-slate-400">Menunggu nama</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                            <div class="truncate"><span class="text-slate-400">Nick:</span> <strong id="valNickName" class="text-emerald-950">-</strong></div>
+                            <div class="truncate"><span class="text-slate-400">Group:</span> <strong id="valGroup" class="text-emerald-950">-</strong></div>
+                            <div class="truncate col-span-2"><span class="text-slate-400">Position:</span> <strong id="valPosition" class="text-emerald-950">-</strong></div>
+                            <div class="truncate col-span-2"><span class="text-slate-400">Store:</span> <strong id="valStoreLocation" class="text-emerald-950">-</strong></div>
+                            <div class="truncate col-span-2"><span class="text-slate-400">Loc:</span> <strong id="valTrainingLocation" class="text-emerald-950">-</strong></div>
+                        </div>
+                    </div>
+
+                    <!-- 2B. KARTU RIWAYAT ABSEN PESERTA SEJAK AWAL PERTAMA JOIN -->
+                    <div id="personalHistoryCard" class="hidden bg-slate-900 text-white rounded-xl p-3 space-y-2.5 shadow-sm">
+                        <div class="flex justify-between items-center border-b border-slate-700/80 pb-2">
+                            <div>
+                                <span class="text-[9px] uppercase tracking-wider text-emerald-400 font-bold block">Status Sejak Awal Join</span>
+                                <span id="firstJoinText" class="text-[11px] text-slate-200 font-semibold">-</span>
+                            </div>
+                            <button type="button" onclick="jumpToMyWall()" class="text-[10px] bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg font-semibold transition">
+                                Lihat Wall Saya →
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div class="bg-slate-800/90 rounded-lg py-1.5 px-2 border border-slate-700/60">
+                                <div id="myTotalHadir" class="text-sm font-extrabold text-emerald-400">0 Hari</div>
+                                <div class="text-[9px] text-slate-400 uppercase">Total Hadir</div>
+                            </div>
+                            <div class="bg-slate-800/90 rounded-lg py-1.5 px-2 border border-slate-700/60">
+                                <div id="myTotalSakit" class="text-sm font-extrabold text-amber-400">0 Hari</div>
+                                <div class="text-[9px] text-slate-400 uppercase">Total Sakit</div>
+                            </div>
+                            <div class="bg-slate-800/90 rounded-lg py-1.5 px-2 border border-slate-700/60">
+                                <div id="myTotalIjin" class="text-sm font-extrabold text-purple-400">0 Hari</div>
+                                <div class="text-[9px] text-slate-400 uppercase">Total Ijin</div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="text-[9px] text-slate-400 uppercase font-bold mb-1">Riwayat Harian (Sejak Hari Ke-1)</div>
+                            <div id="myTimelineStrip" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Status Kehadiran -->
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
+                            Status Kehadiran <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="hidden" id="selectedStatus" value="IN">
+                        <div class="grid grid-cols-4 gap-2">
+                            <button type="button" onclick="selectStatus('IN')" id="btnStatusIN"
+                                class="status-btn border-2 border-emerald-600 bg-emerald-50 text-emerald-800 rounded-xl py-2.5 px-1 text-center transition shadow-sm">
+                                <div class="text-base">🟢</div>
+                                <div class="text-[11px] font-extrabold mt-0.5">IN</div>
+                            </button>
+                            <button type="button" onclick="selectStatus('OUT')" id="btnStatusOUT"
+                                class="status-btn border border-slate-200 bg-white hover:bg-rose-50 text-slate-600 rounded-xl py-2.5 px-1 text-center transition">
+                                <div class="text-base">🔴</div>
+                                <div class="text-[11px] font-extrabold mt-0.5">OUT</div>
+                            </button>
+                            <button type="button" onclick="selectStatus('SAKIT')" id="btnStatusSAKIT"
+                                class="status-btn border border-slate-200 bg-white hover:bg-amber-50 text-slate-600 rounded-xl py-2.5 px-1 text-center transition">
+                                <div class="text-base">🤒</div>
+                                <div class="text-[11px] font-extrabold mt-0.5">SAKIT</div>
+                            </button>
+                            <button type="button" onclick="selectStatus('IJIN')" id="btnStatusIJIN"
+                                class="status-btn border border-slate-200 bg-white hover:bg-purple-50 text-slate-600 rounded-xl py-2.5 px-1 text-center transition">
+                                <div class="text-base">📝</div>
+                                <div class="text-[11px] font-extrabold mt-0.5">IJIN</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 4. Opsi Khusus SAKIT / IJIN -->
+                    <div id="absenceExtraBox" class="hidden bg-amber-50/90 border border-amber-200 rounded-xl p-3 space-y-2.5">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800">Rentang Ketidakhadiran</span>
+                            <span id="absenceDurationBadge" class="text-[10px] bg-amber-200 text-amber-950 px-2 py-0.5 rounded-full font-bold">1 Hari</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Dari Tanggal</label>
+                                <input type="date" id="absenceStartDate" onchange="updateAbsenceDuration()"
+                                    class="w-full bg-white border border-amber-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Sampai Tanggal</label>
+                                <input type="date" id="absenceEndDate" onchange="updateAbsenceDuration()"
+                                    class="w-full bg-white border border-amber-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800">
+                            </div>
+                        </div>
+
+                        <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                            <input type="checkbox" id="byTrainerCheck" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
+                            <span>Diinputkan oleh Trainer PIC</span>
+                        </label>
+                    </div>
+
+                    <!-- 5. Materi / Topic -->
+                    <div id="topicWrapper">
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
+                            Materi / Topic <span class="text-rose-500">*</span>
+                        </label>
+                        <select id="topicSelect" required onchange="handleTopicChange(this)"
+                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm sm:text-xs font-semibold text-slate-800 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            <optgroup label="Customer Experience & Sales">
+                                <option value="ACE">ACE</option>
+                            </optgroup>
+                            <optgroup label="Product & Workshop">
+                                <option value="Mass 1">Mass 1</option>
+                                <option value="Mass 2">Mass 2</option>
+                                <option value="Mass 3">Mass 3</option>
+                                <option value="Accessories Workshop">Accessories Workshop</option>
+                            </optgroup>
+                            <optgroup label="iPhone, iPad & iOS">
+                                <option value="iPhone Family">iPhone Family</option>
+                                <option value="iPad Family">iPad Family</option>
+                                <option value="iOS & iPadOS">iOS & iPadOS</option>
+                                <option value="New Basic Technology">New Basic Technology</option>
+                            </optgroup>
+                            <optgroup label="Mac & Apple Watch">
+                                <option value="Mac Family">Mac Family</option>
+                                <option value="MacOS">MacOS</option>
+                                <option value="Apple Watch & Watch OS">Apple Watch & Watch OS</option>
+                            </optgroup>
+                            <optgroup label="Lainnya">
+                                <option value="OTHER">Other (Ketik manual...)</option>
+                            </optgroup>
+                        </select>
+                        <input type="text" id="topicOtherInput" placeholder="Tuliskan nama materi / topic..."
+                            class="hidden mt-2 w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+
+                    <!-- 6. Geotagging Lokasi Otomatis -->
+                    <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-[9px] font-extrabold uppercase tracking-wider text-sky-800 flex items-center gap-1">
+                                <span>📍</span> Geotagging Lokasi
+                            </div>
+                            <div id="geoStatusText" class="text-[11px] font-semibold text-slate-700 truncate">
+                                Mendeteksi koordinat GPS...
+                            </div>
+                        </div>
+                        <button type="button" onclick="captureGeolocation(true)"
+                            class="shrink-0 bg-white hover:bg-sky-100 text-sky-800 border border-sky-300 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition">
+                            🔄 Tag Ulang
+                        </button>
+                    </div>
+
+                    <!-- 7. Catatan / Alasan -->
+                    <div>
+                        <label id="notesLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
+                            Catatan / Insight (Opsional)
+                        </label>
+                        <textarea id="notesInput" rows="2" placeholder="Tulis catatan kehadiran atau ringkasan materi..."
+                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm sm:text-xs text-slate-900 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none resize-none"></textarea>
+                    </div>
+
+                    <!-- 8. Tombol Kamera Langsung + Pilih File/Galeri + Preview -->
+                    <div>
+                        <label id="photoLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                            Foto Dokumentasi / Bukti (Opsional)
+                        </label>
+
+                        <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoSelected(this)">
+                        <input type="file" id="galleryInput" accept="image/*" class="hidden" onchange="handlePhotoSelected(this)">
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="document.getElementById('cameraInput').click()"
+                                class="flex items-center justify-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-xl py-2.5 px-3 text-xs font-bold transition">
+                                <span class="text-base">📷</span> Buka Kamera
+                            </button>
+                            <button type="button" onclick="document.getElementById('galleryInput').click()"
+                                class="flex items-center justify-center gap-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl py-2.5 px-3 text-xs font-bold transition">
+                                <span class="text-base">🖼️</span> Pilih Galeri
+                            </button>
+                        </div>
+
+                        <div id="photoPreviewBox" class="hidden mt-2.5 relative bg-slate-50 border border-slate-200 rounded-xl p-2 flex items-center gap-3">
+                            <img id="photoPreviewImg" src="" alt="Preview" class="w-16 h-16 object-cover rounded-lg border border-slate-300 shrink-0">
+                            <div class="min-w-0 flex-1">
+                                <div id="photoPreviewName" class="text-xs font-bold text-slate-800 truncate">foto.jpg</div>
+                                <div id="photoPreviewSize" class="text-[10px] text-emerald-700 font-semibold">Siap dikirim</div>
+                            </div>
+                            <button type="button" onclick="clearSelectedPhoto()" class="text-xs bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold px-2.5 py-1.5 rounded-lg">
+                                Hapus
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="submitBtn"
+                        class="w-full bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 hover:opacity-95 text-white font-bold py-3 rounded-xl transition text-xs uppercase tracking-wider shadow-md shadow-emerald-600/20">
+                        🚀 Simpan Attendance & Post
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 2: MENU TERPISAH LIVE TRAINING WALL                  -->
+        <!-- ========================================================= -->
+        <section id="viewWall" class="hidden space-y-4">
+            <div class="pic-only hidden grid-cols-2 sm:grid-cols-5 gap-2.5">
+                <div class="bg-white/95 border border-emerald-200 rounded-2xl p-3 shadow-sm flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase text-emerald-700 block">Hadir (IN)</span>
+                        <span id="countIn" class="text-xl font-extrabold text-emerald-950">0</span>
+                    </div>
+                    <span class="text-xl">🟢</span>
+                </div>
+                <div class="bg-white/95 border border-rose-200 rounded-2xl p-3 shadow-sm flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase text-rose-700 block">Selesai (OUT)</span>
+                        <span id="countOut" class="text-xl font-extrabold text-rose-950">0</span>
+                    </div>
+                    <span class="text-xl">🔴</span>
+                </div>
+                <div class="bg-white/95 border border-amber-200 rounded-2xl p-3 shadow-sm flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase text-amber-700 block">Sakit</span>
+                        <span id="countSakit" class="text-xl font-extrabold text-amber-950">0</span>
+                    </div>
+                    <span class="text-xl">🤒</span>
+                </div>
+                <div class="bg-white/95 border border-purple-200 rounded-2xl p-3 shadow-sm flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase text-purple-700 block">Ijin</span>
+                        <span id="countIjin" class="text-xl font-extrabold text-purple-950">0</span>
+                    </div>
+                    <span class="text-xl">📝</span>
+                </div>
+                <div onclick="toggleMissingModal()" class="col-span-2 sm:col-span-1 cursor-pointer bg-slate-900 hover:bg-slate-800 text-white rounded-2xl p-3 shadow-sm flex items-center justify-between transition">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase text-amber-300 block">Belum Absen</span>
+                        <span id="countMissing" class="text-xl font-extrabold text-white">0</span>
+                    </div>
+                    <span class="text-xs bg-white/15 px-2 py-1 rounded-lg font-semibold">Cek →</span>
+                </div>
+            </div>
+
+            <div class="bg-white/95 backdrop-blur-md border border-slate-200/80 rounded-2xl p-4 shadow-sm space-y-3">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                    <div>
+                        <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-2">
+                            <span>🧱</span> Live Training Wall
+                        </h3>
+                        <p id="wallSubtitle" class="text-[11px] text-slate-500">Menampilkan status, group, lokasi & catatan peserta</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" id="btnOnlyMine" onclick="toggleOnlyMine()"
+                            class="bg-slate-100 hover:bg-emerald-50 text-slate-700 border border-slate-300 px-3 py-1.5 rounded-xl text-xs font-semibold transition">
+                            👤 Milik Saya
+                        </button>
+                        <button type="button" onclick="fetchAllData()"
+                            class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-semibold transition">
+                            🔄 Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                    <input type="date" id="filterWallDate" onchange="renderWall()"
+                        class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+
+                    <select id="filterWallGroup" onchange="syncGroupFilter(this.value)"
+                        class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="ALL">Semua GROUP</option>
+                    </select>
+
+                    <select id="filterWallStatus" onchange="renderWall()"
+                        class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="ALL">Semua Status</option>
+                        <option value="IN">🟢 Hanya IN</option>
+                        <option value="OUT">🔴 Hanya OUT</option>
+                        <option value="SAKIT">🤒 Hanya SAKIT</option>
+                        <option value="IJIN">📝 Hanya IJIN</option>
+                    </select>
+
+                    <input type="text" id="searchWallInput" oninput="renderWall()" placeholder="Cari nama / materi / store..."
+                        class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+            </div>
+
+            <div id="wallGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                <div class="col-span-full text-center py-12 text-slate-500 text-xs bg-white/80 rounded-2xl border border-slate-200">
+                    Memuat dinding aktivitas peserta...
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 3: KALENDER MATRIX MENYAMPING + EXPORT EXCEL (.XLSX) -->
+        <!-- ========================================================= -->
+        <section id="viewRekap" class="pic-only hidden bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 border-b border-slate-200 pb-4">
+                <div>
+                    <h3 class="font-extrabold text-slate-900 text-sm uppercase tracking-wider">📅 Kalender Matrix Batch Training</h3>
+                    <p class="text-xs text-slate-500">Jam masuk (IN), jam keluar (OUT), serta status Sakit/Ijin menyamping per tanggal</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+                    <div class="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-xl text-xs">
                         <span class="font-bold text-emerald-800">Periode:</span>
                         <input type="date" id="batchStartDate" onchange="renderMatrixCalendar()" class="bg-white border border-emerald-200 rounded-lg px-2 py-1 text-xs text-slate-800">
                         <span class="text-slate-500 font-semibold">s/d</span>
                         <input type="date" id="batchEndDate" onchange="renderMatrixCalendar()" class="bg-white border border-emerald-200 rounded-lg px-2 py-1 text-xs text-slate-800">
                     </div>
 
-                    <input type="text" id="searchRekapInput" oninput="renderMatrixCalendar()" placeholder="Cari peserta / store..."
-                        class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-48 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <select id="filterRekapGroup" onchange="syncGroupFilter(this.value)"
+                        class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="ALL">Semua GROUP</option>
+                    </select>
 
-                    <button onclick="exportMatrixCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold shadow-sm transition">
-                        📥 Export CSV
+                    <input type="text" id="searchRekapInput" oninput="renderMatrixCalendar()" placeholder="Cari peserta / store..."
+                        class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-40 sm:w-44 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+
+                    <button onclick="exportMatrixExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold shadow-sm transition">
+                        📊 Export Excel (.xlsx)
                     </button>
                 </div>
             </div>
 
-            <!-- Legenda -->
             <div class="flex flex-wrap gap-3 text-[11px] text-slate-600">
                 <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-400 inline-block"></span> Lengkap (IN & OUT)</span>
-                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-sky-100 border border-sky-400 inline-block"></span> Baru IN (Belum OUT)</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-sky-100 border border-sky-400 inline-block"></span> Baru IN</span>
                 <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-100 border border-amber-400 inline-block"></span> Sakit</span>
                 <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-purple-100 border border-purple-400 inline-block"></span> Ijin</span>
-                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span> Belum Ada Data</span>
             </div>
 
-            <!-- Tabel Kalender Menyamping ke Kanan -->
             <div class="overflow-x-auto max-h-[560px] border border-slate-200 rounded-xl">
                 <table class="w-full text-left text-xs border-collapse">
-                    <thead id="matrixTableHead" class="sticky top-0 z-20 bg-emerald-800 text-white uppercase text-[10px] tracking-wider">
-                    </thead>
+                    <thead id="matrixTableHead" class="sticky top-0 z-20 bg-emerald-800 text-white uppercase text-[10px] tracking-wider"></thead>
                     <tbody id="matrixTableBody" class="divide-y divide-slate-200 text-slate-800">
                         <tr><td class="p-6 text-center text-slate-500">Memuat kalender kehadiran...</td></tr>
                     </tbody>
                 </table>
             </div>
-        </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 4: GALERI FOTO + TAMPILAN GEOTAGGING LOKASI          -->
+        <!-- ========================================================= -->
+        <section id="viewGaleri" class="hidden bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 border-b border-slate-200 pb-4">
+                <div>
+                    <h3 class="font-extrabold text-slate-900 text-sm uppercase tracking-wider flex items-center gap-2">
+                        <span>🖼️</span> Galeri Dokumentasi & Geotagging
+                    </h3>
+                    <p id="gallerySubtitle" class="text-xs text-slate-500">Menampilkan foto dokumentasi beserta titik koordinat GPS</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+                    <div class="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-xl">
+                        <span class="text-[11px] font-bold text-emerald-800">Tgl:</span>
+                        <input type="date" id="filterGalleryDate" onchange="renderGallery()"
+                            class="bg-white border border-emerald-200 rounded-lg px-2 py-1 text-xs text-slate-800">
+                        <button type="button" onclick="clearGalleryDate()" class="text-[10px] text-emerald-700 hover:underline font-bold px-1">
+                            Semua
+                        </button>
+                    </div>
+
+                    <select id="filterGalleryStatus" onchange="renderGallery()"
+                        class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-medium text-slate-800">
+                        <option value="ALL">Semua Status</option>
+                        <option value="IN">🟢 IN</option>
+                        <option value="OUT">🔴 OUT</option>
+                        <option value="SAKIT">🤒 SAKIT</option>
+                        <option value="IJIN">📝 IJIN</option>
+                    </select>
+
+                    <input type="text" id="searchGalleryInput" oninput="renderGallery()" placeholder="Cari nama / lokasi..."
+                        class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-40 sm:w-44 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+            </div>
+
+            <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <div class="col-span-full text-center py-12 text-slate-400 text-xs">
+                    Memuat galeri foto...
+                </div>
+            </div>
+        </section>
 
     </div>
 
-    <!-- LIGHTBOX PERBESAR FOTO / DETAIL SEL -->
+    <!-- BOTTOM NAVIGATION DOCK (KHUSUS MOBILE / TABLET < LG) -->
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 shadow-[0_-4px_15px_rgba(0,0,0,0.06)]">
+        <div id="mobNavGrid" class="grid grid-cols-3 gap-1 max-w-md mx-auto">
+            <button onclick="switchTab('form')" id="mobTabForm" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-emerald-50 text-emerald-700 font-bold">
+                <span class="text-base leading-none">✍️</span>
+                <span class="text-[10px] mt-1">Absen</span>
+            </button>
+            <button onclick="switchTab('wall')" id="mobTabWall" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 font-semibold">
+                <span class="text-base leading-none">🧱</span>
+                <span class="text-[10px] mt-1">Live Wall</span>
+            </button>
+            <button onclick="switchTab('rekap')" id="mobTabRekap" class="pic-only hidden flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 font-semibold">
+                <span class="text-base leading-none">📅</span>
+                <span class="text-[10px] mt-1">Kalender</span>
+            </button>
+            <button onclick="switchTab('galeri')" id="mobTabGaleri" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 font-semibold">
+                <span class="text-base leading-none">🖼️</span>
+                <span class="text-[10px] mt-1">Galeri</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- MODAL DAFTAR BELUM ABSEN -->
+    <div id="missingModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4" onclick="toggleMissingModal()">
+        <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center px-4 py-3 bg-slate-900 text-white gap-2">
+                <h4 class="font-bold text-xs uppercase tracking-wider truncate">⚠️ Belum Absen (<span id="modalMissingCount">0</span>)</h4>
+                <div class="flex items-center gap-2 shrink-0">
+                    <!-- Tombol Salin WA disembunyikan jika bukan Mode Trainer PIC -->
+                    <button type="button" onclick="copyMissingNames()" id="btnCopyMissing"
+                        class="pic-only hidden bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold transition">
+                        📋 Salin WA
+                    </button>
+                    <button onclick="toggleMissingModal()" class="text-slate-300 hover:text-white font-bold text-base">✕</button>
+                </div>
+            </div>
+            <div id="missingListContainer" class="p-4 max-h-80 overflow-y-auto divide-y divide-slate-100 text-xs"></div>
+        </div>
+    </div>
+
+    <!-- MODAL INPUT PIN TRAINER PIC -->
+    <div id="picPinModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4" onclick="closePicPinModal()">
+        <div class="bg-white rounded-2xl max-w-xs w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+            <div class="px-4 py-3 bg-slate-900 text-white flex justify-between items-center">
+                <h4 class="font-bold text-xs uppercase tracking-wider">🔒 Akses Trainer PIC</h4>
+                <button onclick="closePicPinModal()" class="text-slate-300 hover:text-white font-bold">✕</button>
+            </div>
+            <form onsubmit="submitPicPin(event)" class="p-4 space-y-3">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Masukkan PIN 4 Digit</label>
+                    <input type="password" id="picPinInput" inputmode="numeric" maxlength="6" required
+                        placeholder="••••"
+                        class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-center text-base font-extrabold tracking-widest focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    <p id="picPinError" class="hidden text-[11px] text-rose-600 font-semibold mt-1">PIN salah, coba lagi.</p>
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs uppercase tracking-wider transition">
+                    Buka Mode PIC
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- LIGHTBOX PERBESAR FOTO + INFO GEOTAGGING -->
     <div id="lightboxModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4" onclick="closeLightbox()">
         <div class="bg-white rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
-            <div class="flex justify-between items-center px-5 py-3 border-b border-slate-200">
+            <div class="flex justify-between items-center px-4 py-3 border-b border-slate-200">
                 <h4 id="lbTitle" class="font-bold text-slate-900 text-sm truncate">Detail</h4>
                 <button onclick="closeLightbox()" class="text-slate-500 hover:text-slate-900 font-bold text-lg">✕</button>
             </div>
             <div class="p-4 space-y-3">
                 <img id="lbImg" src="" alt="Bukti" class="hidden max-h-[55vh] w-auto mx-auto rounded-xl border border-slate-200">
+                <div id="lbGeoBox" class="hidden bg-sky-50 border border-sky-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                    <span id="lbGeoText" class="font-semibold text-sky-900 truncate">📍 -</span>
+                    <a id="lbGeoLink" href="#" target="_blank" rel="noopener" class="shrink-0 bg-sky-600 hover:bg-sky-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold">
+                        Buka Maps ↗
+                    </a>
+                </div>
                 <p id="lbCaption" class="text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200 whitespace-pre-line"></p>
             </div>
         </div>
     </div>
 
     <script>
-        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzmJ42bXyk_zLt_gmhpQApYu84vuP1nUUh4QLu9baDb58bYQj1x4ZQj6sSVIhNhiiHT/exec";
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzJL8olKuwbIm3Ga4y5B22_RDWZMb7eiQqeCNXDlgah_BDnNYo2dm78s_kIUsMOoOXH/exec";
+        const TRAINER_PIC_PIN = "3333";
 
         let MASTER_PESERTA = [];
         let ALL_LOGS = [];
+        let CURRENT_MISSING_LIST = [];
+        let CURRENT_GEO = null;
+        let SELECTED_PHOTO_PAYLOAD = null;
+        let ONLY_MINE_FILTER = false;
+        let IS_TRAINER_PIC = false;
 
         document.addEventListener("DOMContentLoaded", () => {
-            updateClock();
-            setInterval(updateClock, 1000);
-
             const today = getLocalDateStr();
             document.getElementById("filterWallDate").value = today;
+            document.getElementById("filterGalleryDate").value = today;
             document.getElementById("absenceStartDate").value = today;
             document.getElementById("absenceEndDate").value = today;
 
-            // Default periode batch di kalender: 5 hari ke belakang s/d hari ini
             const startBatch = addDaysStr(today, -4);
             document.getElementById("batchStartDate").value = startBatch;
             document.getElementById("batchEndDate").value = today;
 
+            initPicSession();
             setupAutocomplete();
+            loadWeather(false);
+            captureGeolocation(false);
             fetchAllData();
         });
+
+        // === MODE TRAINER PIC (PIN 3333 / ?pic=3333) ===
+        function initPicSession() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get("pic") === TRAINER_PIC_PIN) {
+                IS_TRAINER_PIC = true;
+                sessionStorage.setItem("digimap_pic_unlocked", "1");
+            } else if (sessionStorage.getItem("digimap_pic_unlocked") === "1") {
+                IS_TRAINER_PIC = true;
+            }
+            applyPicVisibility();
+        }
+
+        function handlePicButtonClick() {
+            if (IS_TRAINER_PIC) {
+                IS_TRAINER_PIC = false;
+                sessionStorage.removeItem("digimap_pic_unlocked");
+                const rekapSec = document.getElementById("viewRekap");
+                if (!rekapSec.classList.contains("hidden")) {
+                    switchTab("form");
+                }
+                applyPicVisibility();
+            } else {
+                document.getElementById("picPinError").classList.add("hidden");
+                document.getElementById("picPinInput").value = "";
+                document.getElementById("picPinModal").classList.remove("hidden");
+                setTimeout(() => document.getElementById("picPinInput").focus(), 50);
+            }
+        }
+
+        function closePicPinModal() {
+            document.getElementById("picPinModal").classList.add("hidden");
+        }
+
+        function submitPicPin(e) {
+            e.preventDefault();
+            const val = document.getElementById("picPinInput").value.trim();
+            if (val === TRAINER_PIC_PIN) {
+                IS_TRAINER_PIC = true;
+                sessionStorage.setItem("digimap_pic_unlocked", "1");
+                closePicPinModal();
+                applyPicVisibility();
+                renderAtAGlance();
+                renderWall();
+            } else {
+                document.getElementById("picPinError").classList.remove("hidden");
+            }
+        }
+
+        function applyPicVisibility() {
+            const btn = document.getElementById("picAccessBtn");
+            const mobGrid = document.getElementById("mobNavGrid");
+            const picEls = document.querySelectorAll(".pic-only");
+
+            if (IS_TRAINER_PIC) {
+                btn.className = "bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-600 px-2.5 py-2 rounded-xl text-xs font-bold transition shrink-0";
+                btn.innerText = "🔓 PIC";
+                btn.title = "Mode Trainer PIC aktif (klik untuk mengunci)";
+                mobGrid.className = "grid grid-cols-4 gap-1 max-w-md mx-auto";
+                picEls.forEach(el => el.classList.remove("hidden"));
+            } else {
+                btn.className = "bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-2.5 py-2 rounded-xl text-xs font-bold transition shrink-0";
+                btn.innerText = "🔒 PIC";
+                btn.title = "Buka akses Trainer PIC";
+                mobGrid.className = "grid grid-cols-3 gap-1 max-w-md mx-auto";
+                picEls.forEach(el => el.classList.add("hidden"));
+            }
+        }
 
         function getLocalDateStr() {
             const d = new Date();
@@ -423,31 +729,216 @@
             return list;
         }
 
-        function updateClock() {
-            const now = new Date();
-            document.getElementById("liveClock").innerText = now.toLocaleTimeString("id-ID", { hour12: false }) + " WIB";
-            document.getElementById("liveDateText").innerText = now.toLocaleDateString("id-ID", {
-                weekday: "long", day: "numeric", month: "short", year: "numeric"
-            });
+        function formatShortDate(dateStr) {
+            if (!dateStr) return "-";
+            const [y, m, d] = dateStr.split("-").map(Number);
+            const dt = new Date(y, m - 1, d);
+            return dt.toLocaleDateString("id-ID", { day: "2-digit", month: "short" });
         }
 
-        function switchTab(tab) {
-            const wall = document.getElementById("viewWall");
-            const rekap = document.getElementById("viewRekap");
-            const btnWall = document.getElementById("btnTabWall");
-            const btnRekap = document.getElementById("btnTabRekap");
+        // === WIDGET CUACA (OPEN-METEO) ===
+        function loadWeather(manual = false) {
+            const tempEl = document.getElementById("weatherTemp");
+            const descEl = document.getElementById("weatherDesc");
+            const iconEl = document.getElementById("weatherIcon");
 
-            if (tab === "wall") {
-                wall.classList.remove("hidden");
-                rekap.classList.add("hidden");
-                btnWall.className = "bg-emerald-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition";
-                btnRekap.className = "text-slate-700 hover:bg-white px-3.5 py-1.5 rounded-lg text-xs font-semibold transition";
+            if (manual) descEl.innerText = "Memperbarui...";
+
+            const fetchMeteo = (lat, lon, label) => {
+                fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`)
+                    .then(r => r.json())
+                    .then(d => {
+                        if (!d.current_weather) return;
+                        const t = Math.round(d.current_weather.temperature);
+                        const code = d.current_weather.weathercode;
+                        const info = mapWeatherCode(code);
+                        iconEl.innerText = info.icon;
+                        tempEl.innerText = `${t}°C`;
+                        descEl.innerText = `${info.text} • ${label}`;
+                    })
+                    .catch(() => {
+                        descEl.innerText = "Cuaca offline";
+                    });
+            };
+
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    pos => fetchMeteo(pos.coords.latitude.toFixed(4), pos.coords.longitude.toFixed(4), "Lokasi Anda"),
+                    () => fetchMeteo(-7.2575, 112.7521, "Surabaya"),
+                    { timeout: 5000 }
+                );
             } else {
-                wall.classList.add("hidden");
-                rekap.classList.remove("hidden");
-                btnRekap.className = "bg-emerald-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition";
-                btnWall.className = "text-slate-700 hover:bg-white px-3.5 py-1.5 rounded-lg text-xs font-semibold transition";
-                renderMatrixCalendar();
+                fetchMeteo(-7.2575, 112.7521, "Surabaya");
+            }
+        }
+
+        function mapWeatherCode(code) {
+            if (code === 0) return { icon: "☀️", text: "Cerah" };
+            if (code <= 3) return { icon: "⛅", text: "Berawan" };
+            if (code <= 48) return { icon: "🌫️", text: "Berkabut" };
+            if (code <= 67) return { icon: "🌧️", text: "Hujan" };
+            if (code <= 82) return { icon: "🌦️", text: "Hujan Lokal" };
+            return { icon: "⛈️", text: "Badai Petir" };
+        }
+
+        // === GEOTAGGING LOKASI ===
+        function captureGeolocation(manual = false) {
+            const geoEl = document.getElementById("geoStatusText");
+            if (!navigator.geolocation) {
+                geoEl.innerText = "Browser tidak mendukung GPS";
+                return;
+            }
+            if (manual) geoEl.innerText = "Mengambil ulang titik GPS...";
+
+            navigator.geolocation.getCurrentPosition(
+                pos => {
+                    CURRENT_GEO = {
+                        lat: pos.coords.latitude.toFixed(6),
+                        lng: pos.coords.longitude.toFixed(6),
+                        acc: Math.round(pos.coords.accuracy)
+                    };
+                    geoEl.innerText = `${CURRENT_GEO.lat}, ${CURRENT_GEO.lng} (±${CURRENT_GEO.acc}m)`;
+                    geoEl.className = "text-[11px] font-bold text-emerald-800 truncate";
+                },
+                () => {
+                    CURRENT_GEO = null;
+                    geoEl.innerText = "Izin lokasi belum aktif (opsional)";
+                    geoEl.className = "text-[11px] font-medium text-amber-700 truncate";
+                },
+                { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }
+            );
+        }
+
+        function extractGeoInfo(notes) {
+            if (!notes) return { cleanNotes: "-", geoTag: null };
+            const regex = /\s*\[Geo:\s*([-\d.]+),\s*([-\d.]+)(?:\s*\|\s*±(\d+)m)?\]/;
+            const m = String(notes).match(regex);
+            if (!m) return { cleanNotes: notes, geoTag: null };
+            const cleanNotes = String(notes).replace(regex, "").trim() || "-";
+            return {
+                cleanNotes,
+                geoTag: {
+                    lat: m[1],
+                    lng: m[2],
+                    acc: m[3] ? Number(m[3]) : null,
+                    mapsUrl: `https://www.google.com/maps?q=${m[1]},${m[2]}`
+                }
+            };
+        }
+
+        // === AT-A-GLANCE & SINKRONISASI FILTER GROUP ===
+        function syncGroupFilter(val) {
+            document.getElementById("glanceGroupSelect").value = val;
+            document.getElementById("filterWallGroup").value = val;
+            document.getElementById("filterRekapGroup").value = val;
+            renderAtAGlance();
+            renderWall();
+            renderMatrixCalendar();
+        }
+
+        function renderAtAGlance() {
+            if (!IS_TRAINER_PIC) return;
+
+            const fDate = document.getElementById("filterWallDate").value || getLocalDateStr();
+            const fGroup = document.getElementById("glanceGroupSelect").value;
+
+            const targetRoster = MASTER_PESERTA.filter(p => fGroup === "ALL" || p.group === fGroup);
+            const dayLogs = ALL_LOGS.filter(l => {
+                if (!matchesDateOrRange(l, fDate)) return false;
+                if (fGroup !== "ALL") {
+                    const meta = getPersonMeta(l.fullName, l);
+                    if (meta.group !== fGroup) return false;
+                }
+                return true;
+            });
+
+            const activeSet = new Set(dayLogs.map(l => l.fullName.toLowerCase()));
+            const total = targetRoster.length;
+            const done = targetRoster.filter(p => activeSet.has(p.fullName.toLowerCase())).length;
+            const pending = Math.max(total - done, 0);
+            const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+            document.getElementById("glanceTotal").innerText = total;
+            document.getElementById("glanceDone").innerText = done;
+            document.getElementById("glancePending").innerText = pending;
+            document.getElementById("glancePct").innerText = `${pct}%`;
+            document.getElementById("glanceProgressBar").style.width = `${pct}%`;
+
+            document.getElementById("glanceIn").innerText = dayLogs.filter(l => l.status === "IN").length;
+            document.getElementById("glanceOut").innerText = dayLogs.filter(l => l.status === "OUT").length;
+            document.getElementById("glanceAbsence").innerText = dayLogs.filter(l => l.status === "SAKIT" || l.status === "IJIN").length;
+        }
+
+        // === NAVIGASI TAB ===
+        function switchTab(tab) {
+            if (tab === "rekap" && !IS_TRAINER_PIC) {
+                handlePicButtonClick();
+                return;
+            }
+
+            const views = {
+                form: document.getElementById("viewForm"),
+                wall: document.getElementById("viewWall"),
+                rekap: document.getElementById("viewRekap"),
+                galeri: document.getElementById("viewGaleri")
+            };
+            const deskBtns = {
+                form: document.getElementById("deskTabForm"),
+                wall: document.getElementById("deskTabWall"),
+                rekap: document.getElementById("deskTabRekap"),
+                galeri: document.getElementById("deskTabGaleri")
+            };
+            const mobBtns = {
+                form: document.getElementById("mobTabForm"),
+                wall: document.getElementById("mobTabWall"),
+                rekap: document.getElementById("mobTabRekap"),
+                galeri: document.getElementById("mobTabGaleri")
+            };
+
+            const deskActive = "bg-emerald-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition";
+            const deskInactive = "text-slate-700 hover:bg-white px-3.5 py-1.5 rounded-lg text-xs font-semibold transition";
+            const mobActive = "flex flex-col items-center justify-center py-1.5 rounded-xl bg-emerald-50 text-emerald-700 font-bold";
+            const mobInactive = "flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 font-semibold";
+
+            Object.keys(views).forEach(k => {
+                if (k === tab) {
+                    views[k].classList.remove("hidden");
+                    if (deskBtns[k]) deskBtns[k].className = deskActive;
+                    if (mobBtns[k]) mobBtns[k].className = mobActive;
+                } else {
+                    views[k].classList.add("hidden");
+                    if (deskBtns[k]) deskBtns[k].className = deskInactive;
+                    if (mobBtns[k]) mobBtns[k].className = mobInactive;
+                }
+            });
+
+            applyPicVisibility();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            if (tab === "wall") renderWall();
+            if (tab === "rekap" && IS_TRAINER_PIC) renderMatrixCalendar();
+            if (tab === "galeri") renderGallery();
+        }
+
+        function jumpToMyWall() {
+            ONLY_MINE_FILTER = true;
+            updateOnlyMineButton();
+            switchTab("wall");
+        }
+
+        function toggleOnlyMine() {
+            ONLY_MINE_FILTER = !ONLY_MINE_FILTER;
+            updateOnlyMineButton();
+            renderWall();
+        }
+
+        function updateOnlyMineButton() {
+            const btn = document.getElementById("btnOnlyMine");
+            if (ONLY_MINE_FILTER) {
+                btn.className = "bg-emerald-600 text-white border border-emerald-600 px-3 py-1.5 rounded-xl text-xs font-semibold transition";
+                btn.innerText = "👤 Milik Saya (Aktif)";
+            } else {
+                btn.className = "bg-slate-100 hover:bg-emerald-50 text-slate-700 border border-slate-300 px-3 py-1.5 rounded-xl text-xs font-semibold transition";
+                btn.innerText = "👤 Milik Saya";
             }
         }
 
@@ -458,7 +949,7 @@
             const btnSakit = document.getElementById("btnStatusSAKIT");
             const btnIjin = document.getElementById("btnStatusIJIN");
 
-            const baseClass = "status-btn border border-slate-200 bg-white text-slate-600 rounded-xl py-2.5 px-1.5 text-center transition";
+            const baseClass = "status-btn border border-slate-200 bg-white text-slate-600 rounded-xl py-2.5 px-1 text-center transition";
             btnIn.className = baseClass;
             btnOut.className = baseClass;
             btnSakit.className = baseClass;
@@ -471,13 +962,13 @@
             const photoLabel = document.getElementById("photoLabel");
 
             if (status === "IN") {
-                btnIn.className = "status-btn border-2 border-emerald-600 bg-emerald-50 text-emerald-800 rounded-xl py-2.5 px-1.5 text-center transition shadow-sm";
+                btnIn.className = "status-btn border-2 border-emerald-600 bg-emerald-50 text-emerald-800 rounded-xl py-2.5 px-1 text-center transition shadow-sm";
             } else if (status === "OUT") {
-                btnOut.className = "status-btn border-2 border-rose-600 bg-rose-50 text-rose-800 rounded-xl py-2.5 px-1.5 text-center transition shadow-sm";
+                btnOut.className = "status-btn border-2 border-rose-600 bg-rose-50 text-rose-800 rounded-xl py-2.5 px-1 text-center transition shadow-sm";
             } else if (status === "SAKIT") {
-                btnSakit.className = "status-btn border-2 border-amber-500 bg-amber-50 text-amber-900 rounded-xl py-2.5 px-1.5 text-center transition shadow-sm";
+                btnSakit.className = "status-btn border-2 border-amber-500 bg-amber-50 text-amber-900 rounded-xl py-2.5 px-1 text-center transition shadow-sm";
             } else if (status === "IJIN") {
-                btnIjin.className = "status-btn border-2 border-purple-600 bg-purple-50 text-purple-900 rounded-xl py-2.5 px-1.5 text-center transition shadow-sm";
+                btnIjin.className = "status-btn border-2 border-purple-600 bg-purple-50 text-purple-900 rounded-xl py-2.5 px-1 text-center transition shadow-sm";
             }
 
             if (status === "SAKIT" || status === "IJIN") {
@@ -489,16 +980,16 @@
                     ? "Contoh: Demam & flu, sudah konfirmasi ke store..."
                     : "Contoh: Keperluan keluarga mendesak, sudah izin AM...";
                 photoLabel.innerText = status === "SAKIT"
-                    ? "Foto Surat Dokter / Bukti (Maks 2 MB - Opsional)"
-                    : "Foto Bukti / Surat Ijin (Maks 2 MB - Opsional)";
+                    ? "Foto Surat Dokter / Bukti (Opsional)"
+                    : "Foto Bukti / Surat Ijin (Opsional)";
                 updateAbsenceDuration();
             } else {
                 extraBox.classList.add("hidden");
                 topicWrapper.classList.remove("hidden");
                 notesLabel.innerText = "Catatan / Insight (Opsional)";
                 notesInput.required = false;
-                notesInput.placeholder = "Tulis catatan kehadiran atau ringkasan materi hari ini...";
-                photoLabel.innerText = "Foto Selfie / Bukti (Maks 2 MB - Opsional)";
+                notesInput.placeholder = "Tulis catatan kehadiran atau ringkasan materi...";
+                photoLabel.innerText = "Foto Dokumentasi / Bukti (Opsional)";
             }
         }
 
@@ -529,7 +1020,61 @@
             }
         }
 
-        // AUTO-FILL SAAT FULL NAME TERISI
+        // === KOMPRESI & PREVIEW FOTO ===
+        function handlePhotoSelected(inputEl) {
+            const file = inputEl.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement("canvas");
+                    const maxDim = 1280;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(img, 0, 0, w, h);
+
+                    const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.78);
+                    const approxKB = Math.round((compressedDataUrl.length * 3) / 4 / 1024);
+
+                    SELECTED_PHOTO_PAYLOAD = {
+                        dataUrl: compressedDataUrl,
+                        fileName: file.name.replace(/\.[^.]+$/, "") + ".jpg",
+                        mimeType: "image/jpeg"
+                    };
+
+                    document.getElementById("photoPreviewImg").src = compressedDataUrl;
+                    document.getElementById("photoPreviewName").innerText = SELECTED_PHOTO_PAYLOAD.fileName;
+                    document.getElementById("photoPreviewSize").innerText = `Teroptimasi (${approxKB} KB)`;
+                    document.getElementById("photoPreviewBox").classList.remove("hidden");
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearSelectedPhoto() {
+            SELECTED_PHOTO_PAYLOAD = null;
+            document.getElementById("cameraInput").value = "";
+            document.getElementById("galleryInput").value = "";
+            document.getElementById("photoPreviewBox").classList.add("hidden");
+            document.getElementById("photoPreviewImg").src = "";
+        }
+
+        // === AUTOCOMPLETE & RIWAYAT PERSONAL ===
         function setupAutocomplete() {
             const input = document.getElementById("fullNameInput");
             const list = document.getElementById("autocompleteList");
@@ -544,7 +1089,9 @@
                 }
 
                 const matches = MASTER_PESERTA.filter(p =>
-                    p.fullName.toLowerCase().includes(val) || p.nickName.toLowerCase().includes(val)
+                    p.fullName.toLowerCase().includes(val) ||
+                    p.nickName.toLowerCase().includes(val) ||
+                    (p.group && p.group.toLowerCase().includes(val))
                 );
 
                 if (matches.length > 0) {
@@ -553,7 +1100,7 @@
                             class="px-3.5 py-2.5 hover:bg-emerald-50 cursor-pointer border-b border-slate-100 text-xs flex justify-between items-center">
                             <div>
                                 <div class="font-bold text-slate-900">${p.fullName} <span class="text-emerald-700 font-semibold">(${p.nickName})</span></div>
-                                <div class="text-[10px] text-slate-500">${p.storeLocation} • ${p.trainingLocation}</div>
+                                <div class="text-[10px] text-slate-500">${p.position ? p.position + " • " : ""}${p.storeLocation}${p.group ? " • " + p.group : ""}</div>
                             </div>
                             <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded font-semibold">Pilih</span>
                         </div>
@@ -584,34 +1131,151 @@
             const found = MASTER_PESERTA.find(p => p.fullName.toLowerCase() === clean);
 
             const nickEl = document.getElementById("valNickName");
+            const posEl = document.getElementById("valPosition");
+            const grpEl = document.getElementById("valGroup");
             const storeEl = document.getElementById("valStoreLocation");
             const trainEl = document.getElementById("valTrainingLocation");
             const hrStatus = document.getElementById("hrMatchStatus");
             const badge = document.getElementById("todayStatusBadge");
+            const historyCard = document.getElementById("personalHistoryCard");
 
             if (found) {
                 nickEl.innerText = found.nickName || "-";
+                posEl.innerText = found.position || "-";
+                grpEl.innerText = found.group || "-";
                 storeEl.innerText = found.storeLocation || "-";
                 trainEl.innerText = found.trainingLocation || "-";
-                hrStatus.innerText = "✅ Data HR Terhubung";
-                hrStatus.className = "text-[10px] text-emerald-700 font-bold";
+                hrStatus.innerText = "✅ Terhubung";
+                hrStatus.className = "text-[9px] text-emerald-700 font-bold";
 
                 const today = getLocalDateStr();
-                const todayLogs = ALL_LOGS.filter(l => l.fullName.toLowerCase() === clean && l.date === today);
+                const todayLogs = ALL_LOGS.filter(l => l.fullName.toLowerCase() === clean && matchesDateOrRange(l, today));
                 if (todayLogs.length > 0) {
                     const latest = todayLogs[0];
                     badge.innerText = `${latest.status} (${latest.time})`;
                 } else {
                     badge.innerText = "Belum Absen";
                 }
+
+                renderPersonalHistory(found.fullName);
+                historyCard.classList.remove("hidden");
             } else {
                 nickEl.innerText = "-";
+                posEl.innerText = "-";
+                grpEl.innerText = "-";
                 storeEl.innerText = "-";
                 trainEl.innerText = "-";
-                hrStatus.innerText = "Menunggu Full Name";
-                hrStatus.className = "text-[10px] text-slate-400";
+                hrStatus.innerText = "Menunggu nama";
+                hrStatus.className = "text-[9px] text-slate-400";
                 badge.innerText = "Pilih Nama";
+                historyCard.classList.add("hidden");
             }
+        }
+
+        function populateGroupFilters() {
+            const groups = Array.from(new Set(
+                MASTER_PESERTA.map(p => (p.group || "").trim()).filter(Boolean)
+            )).sort();
+
+            ["glanceGroupSelect", "filterWallGroup", "filterRekapGroup"].forEach(id => {
+                const sel = document.getElementById(id);
+                const prev = sel.value;
+                sel.innerHTML = `<option value="ALL">Semua GROUP</option>` +
+                    groups.map(g => `<option value="${g}">${g}</option>`).join("");
+                if (groups.includes(prev)) sel.value = prev;
+            });
+        }
+
+        function getPersonMeta(fullName, fallback = {}) {
+            const found = MASTER_PESERTA.find(p => p.fullName.toLowerCase() === String(fullName || "").trim().toLowerCase());
+            return {
+                fullName: (found && found.fullName) || fullName || "-",
+                nickName: (found && found.nickName) || fallback.nickName || "-",
+                position: (found && found.position) || fallback.position || "-",
+                storeLocation: (found && found.storeLocation) || fallback.storeLocation || "-",
+                trainingLocation: (found && found.trainingLocation) || fallback.trainingLocation || "-",
+                group: (found && found.group) || fallback.group || "-"
+            };
+        }
+
+        function renderPersonalHistory(fullName) {
+            const clean = fullName.toLowerCase();
+            const userLogs = ALL_LOGS.filter(l => l.fullName.toLowerCase() === clean);
+
+            if (userLogs.length === 0) {
+                document.getElementById("firstJoinText").innerText = "Belum ada riwayat absen";
+                document.getElementById("myTotalHadir").innerText = "0 Hari";
+                document.getElementById("myTotalSakit").innerText = "0 Hari";
+                document.getElementById("myTotalIjin").innerText = "0 Hari";
+                document.getElementById("myTimelineStrip").innerHTML = `<span class="text-[10px] text-slate-400 italic">Belum ada data</span>`;
+                return;
+            }
+
+            const allDates = new Set();
+            userLogs.forEach(l => {
+                if (l.date) allDates.add(l.date);
+                if ((l.status === "SAKIT" || l.status === "IJIN") && l.notes) {
+                    const m = l.notes.match(/\[(\d{4}-\d{2}-\d{2})\s+s\/d\s+(\d{4}-\d{2}-\d{2})/);
+                    if (m) getDatesBetween(m[1], m[2]).forEach(d => allDates.add(d));
+                }
+            });
+
+            const sortedDates = Array.from(allDates).sort();
+            const firstDate = sortedDates[0];
+            const today = getLocalDateStr();
+            const endRange = today >= firstDate ? today : sortedDates[sortedDates.length - 1];
+            const fullSpan = getDatesBetween(firstDate, endRange);
+
+            const firstDayIn = userLogs
+                .filter(l => l.date === firstDate && l.status === "IN")
+                .map(l => l.time)
+                .sort()[0];
+
+            document.getElementById("firstJoinText").innerText = firstDayIn
+                ? `Pertama Join: ${formatShortDate(firstDate)} (${firstDayIn} WIB)`
+                : `Pertama Tercatat: ${formatShortDate(firstDate)}`;
+
+            let countH = 0, countS = 0, countI = 0;
+            const chips = fullSpan.map(dt => {
+                const cell = getCellSummary(fullName, dt);
+                if (cell.type === "COMPLETE") {
+                    countH++;
+                    return `<div class="shrink-0 bg-emerald-950/80 border border-emerald-500/50 rounded-lg px-2 py-1 text-[10px]">
+                        <div class="font-bold text-emerald-300">${formatShortDate(dt)}</div>
+                        <div class="text-[9px] text-slate-300">${cell.inTime}-${cell.outTime}</div>
+                    </div>`;
+                }
+                if (cell.type === "IN_ONLY") {
+                    countH++;
+                    return `<div class="shrink-0 bg-sky-950/80 border border-sky-500/50 rounded-lg px-2 py-1 text-[10px]">
+                        <div class="font-bold text-sky-300">${formatShortDate(dt)}</div>
+                        <div class="text-[9px] text-sky-200">IN ${cell.inTime}</div>
+                    </div>`;
+                }
+                if (cell.type === "SAKIT") {
+                    countS++;
+                    return `<div class="shrink-0 bg-amber-950/80 border border-amber-500/50 rounded-lg px-2 py-1 text-[10px]">
+                        <div class="font-bold text-amber-300">${formatShortDate(dt)}</div>
+                        <div class="text-[9px] text-amber-200">🤒 Sakit</div>
+                    </div>`;
+                }
+                if (cell.type === "IJIN") {
+                    countI++;
+                    return `<div class="shrink-0 bg-purple-950/80 border border-purple-500/50 rounded-lg px-2 py-1 text-[10px]">
+                        <div class="font-bold text-purple-300">${formatShortDate(dt)}</div>
+                        <div class="text-[9px] text-purple-200">📝 Ijin</div>
+                    </div>`;
+                }
+                return `<div class="shrink-0 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-[10px] opacity-60">
+                    <div class="font-bold text-slate-400">${formatShortDate(dt)}</div>
+                    <div class="text-[9px] text-slate-500">-</div>
+                </div>`;
+            });
+
+            document.getElementById("myTotalHadir").innerText = `${countH} Hari`;
+            document.getElementById("myTotalSakit").innerText = `${countS} Hari`;
+            document.getElementById("myTotalIjin").innerText = `${countI} Hari`;
+            document.getElementById("myTimelineStrip").innerHTML = chips.join("");
         }
 
         function fetchAllData() {
@@ -623,9 +1287,12 @@
                     document.getElementById("loadingBar").classList.add("hidden");
                     MASTER_PESERTA = data.employees || [];
                     ALL_LOGS = data.reports || [];
+                    populateGroupFilters();
                     syncHrFields(document.getElementById("fullNameInput").value);
+                    renderAtAGlance();
                     renderWall();
-                    renderMatrixCalendar();
+                    if (IS_TRAINER_PIC) renderMatrixCalendar();
+                    renderGallery();
                 })
                 .catch(err => {
                     document.getElementById("loadingBar").classList.add("hidden");
@@ -633,6 +1300,7 @@
                 });
         }
 
+        // === SUBMIT FORM ===
         document.getElementById("attendanceForm").addEventListener("submit", function (e) {
             e.preventDefault();
             const fullName = document.getElementById("fullNameInput").value.trim();
@@ -661,64 +1329,55 @@
                     : topicVal;
             }
 
-            const file = document.getElementById("photoFile").files[0];
-            if (file && file.size > 2 * 1024 * 1024) {
-                return alert("Ukuran foto maksimal 2 MB.");
+            if (CURRENT_GEO) {
+                finalNotes += ` [Geo: ${CURRENT_GEO.lat}, ${CURRENT_GEO.lng} | ±${CURRENT_GEO.acc}m]`;
             }
 
             const btn = document.getElementById("submitBtn");
             btn.disabled = true;
-            btn.innerText = "Mengirim...";
+            btn.innerText = "Menyimpan...";
             document.getElementById("loadingBar").classList.remove("hidden");
 
-            const sendPayload = (fileDataUrl = "", fileName = "", mimeType = "") => {
-                const payload = {
-                    fullName: fullName,
-                    nickName: document.getElementById("valNickName").innerText,
-                    storeLocation: document.getElementById("valStoreLocation").innerText,
-                    trainingLocation: document.getElementById("valTrainingLocation").innerText,
-                    status: status,
-                    topic: finalTopic,
-                    notes: finalNotes,
-                    fileData: fileDataUrl,
-                    fileName: fileName,
-                    mimeType: mimeType
-                };
-
-                fetch(WEB_APP_URL, {
-                    method: "POST",
-                    body: JSON.stringify(payload)
-                })
-                .then(res => res.json())
-                .then(resp => {
-                    document.getElementById("loadingBar").classList.add("hidden");
-                    btn.disabled = false;
-                    btn.innerText = "🚀 Post ke Wall & Simpan";
-
-                    if (resp.status === "success") {
-                        alert("Berhasil diposting ke Wall!");
-                        document.getElementById("notesInput").value = "";
-                        document.getElementById("photoFile").value = "";
-                        fetchAllData();
-                    } else {
-                        alert("Gagal menyimpan: " + (resp.message || "Error"));
-                    }
-                })
-                .catch(err => {
-                    document.getElementById("loadingBar").classList.add("hidden");
-                    btn.disabled = false;
-                    btn.innerText = "🚀 Post ke Wall & Simpan";
-                    alert("Gagal terhubung ke server Apps Script.");
-                });
+            const payload = {
+                fullName: fullName,
+                nickName: document.getElementById("valNickName").innerText,
+                position: document.getElementById("valPosition").innerText,
+                group: document.getElementById("valGroup").innerText,
+                storeLocation: document.getElementById("valStoreLocation").innerText,
+                trainingLocation: document.getElementById("valTrainingLocation").innerText,
+                status: status,
+                topic: finalTopic,
+                notes: finalNotes,
+                fileData: SELECTED_PHOTO_PAYLOAD ? SELECTED_PHOTO_PAYLOAD.dataUrl : "",
+                fileName: SELECTED_PHOTO_PAYLOAD ? SELECTED_PHOTO_PAYLOAD.fileName : "",
+                mimeType: SELECTED_PHOTO_PAYLOAD ? SELECTED_PHOTO_PAYLOAD.mimeType : ""
             };
 
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = ev => sendPayload(ev.target.result, file.name, file.type);
-                reader.readAsDataURL(file);
-            } else {
-                sendPayload();
-            }
+            fetch(WEB_APP_URL, {
+                method: "POST",
+                body: JSON.stringify(payload)
+            })
+            .then(res => res.json())
+            .then(resp => {
+                document.getElementById("loadingBar").classList.add("hidden");
+                btn.disabled = false;
+                btn.innerText = "🚀 Simpan Attendance & Post";
+
+                if (resp.status === "success") {
+                    alert("Berhasil disimpan!");
+                    document.getElementById("notesInput").value = "";
+                    clearSelectedPhoto();
+                    fetchAllData();
+                } else {
+                    alert("Gagal menyimpan: " + (resp.message || "Error"));
+                }
+            })
+            .catch(() => {
+                document.getElementById("loadingBar").classList.add("hidden");
+                btn.disabled = false;
+                btn.innerText = "🚀 Simpan Attendance & Post";
+                alert("Gagal terhubung ke server Apps Script.");
+            });
         });
 
         function getDriveThumb(url) {
@@ -727,7 +1386,6 @@
             return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w800` : url;
         }
 
-        // Cek apakah item Sakit/Ijin mencakup tanggal fDate
         function matchesDateOrRange(item, fDate) {
             if (!fDate) return true;
             if (item.date === fDate) return true;
@@ -738,23 +1396,55 @@
             return false;
         }
 
+        // === VIEW 2: LIVE WALL ===
         function renderWall() {
             const grid = document.getElementById("wallGrid");
             const fDate = document.getElementById("filterWallDate").value;
+            const fGroup = document.getElementById("filterWallGroup").value;
             const fStatus = document.getElementById("filterWallStatus").value;
-            const fTopic = document.getElementById("filterWallTopic").value;
+            const q = document.getElementById("searchWallInput").value.trim().toLowerCase();
+            const currentUser = document.getElementById("fullNameInput").value.trim().toLowerCase();
 
-            let filtered = ALL_LOGS.filter(i => matchesDateOrRange(i, fDate));
+            renderAtAGlance();
 
-            document.getElementById("countIn").innerText = filtered.filter(i => i.status === "IN").length;
-            document.getElementById("countOut").innerText = filtered.filter(i => i.status === "OUT").length;
-            document.getElementById("countSakit").innerText = filtered.filter(i => i.status === "SAKIT").length;
-            document.getElementById("countIjin").innerText = filtered.filter(i => i.status === "IJIN").length;
+            const dateFiltered = ALL_LOGS.filter(i => {
+                if (!matchesDateOrRange(i, fDate)) return false;
+                if (fGroup !== "ALL") {
+                    const meta = getPersonMeta(i.fullName, i);
+                    if (meta.group !== fGroup) return false;
+                }
+                return true;
+            });
 
+            if (IS_TRAINER_PIC) {
+                document.getElementById("countIn").innerText = dateFiltered.filter(i => i.status === "IN").length;
+                document.getElementById("countOut").innerText = dateFiltered.filter(i => i.status === "OUT").length;
+                document.getElementById("countSakit").innerText = dateFiltered.filter(i => i.status === "SAKIT").length;
+                document.getElementById("countIjin").innerText = dateFiltered.filter(i => i.status === "IJIN").length;
+
+                const activeNames = new Set(dateFiltered.map(i => i.fullName.toLowerCase()));
+                const missingPeople = MASTER_PESERTA.filter(p =>
+                    (fGroup === "ALL" || p.group === fGroup) && !activeNames.has(p.fullName.toLowerCase())
+                );
+                CURRENT_MISSING_LIST = missingPeople;
+                document.getElementById("countMissing").innerText = missingPeople.length;
+                document.getElementById("modalMissingCount").innerText = missingPeople.length;
+                renderMissingList(missingPeople);
+            }
+
+            let filtered = dateFiltered;
+            if (ONLY_MINE_FILTER && currentUser) {
+                filtered = filtered.filter(i => i.fullName.toLowerCase() === currentUser);
+            }
             if (fStatus !== "ALL") filtered = filtered.filter(i => i.status === fStatus);
-            if (fTopic !== "ALL") filtered = filtered.filter(i => i.topic === fTopic);
+            if (q) {
+                filtered = filtered.filter(i => {
+                    const meta = getPersonMeta(i.fullName, i);
+                    return `${i.fullName} ${meta.nickName} ${meta.position} ${meta.group} ${i.topic} ${meta.storeLocation} ${i.notes}`.toLowerCase().includes(q);
+                });
+            }
 
-            document.getElementById("wallSubtitle").innerText = `Menampilkan ${filtered.length} postingan`;
+            document.getElementById("wallSubtitle").innerText = `Menampilkan ${filtered.length} aktivitas`;
 
             if (filtered.length === 0) {
                 grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 text-xs bg-white/80 rounded-2xl border border-slate-200">Belum ada postingan pada filter ini.</div>`;
@@ -762,6 +1452,7 @@
             }
 
             grid.innerHTML = filtered.map(item => {
+                const meta = getPersonMeta(item.fullName, item);
                 let statusBadge = `<span class="bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full text-[10px] font-bold">🟢 IN</span>`;
                 let cardBorder = "border-emerald-200/90";
 
@@ -777,12 +1468,15 @@
                 }
 
                 const thumb = getDriveThumb(item.fileUrl);
-                const displayNick = item.nickName && item.nickName !== "-" ? item.nickName : item.fullName;
+                const displayNick = meta.nickName && meta.nickName !== "-" ? meta.nickName : item.fullName;
+                const { cleanNotes, geoTag } = extractGeoInfo(item.notes);
+                const safeNotes = cleanNotes.replace(/'/g, "\\'");
+                const geoParam = geoTag ? `${geoTag.lat},${geoTag.lng},${geoTag.acc || ''}` : "";
 
                 return `
                     <div class="bg-white rounded-2xl border ${cardBorder} shadow-sm hover:shadow-md transition overflow-hidden flex flex-col justify-between">
                         <div>
-                            <div class="p-3.5 border-b border-slate-100 flex justify-between items-start gap-2">
+                            <div class="p-3 border-b border-slate-100 flex justify-between items-start gap-2">
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-1.5">
                                         <span class="font-extrabold text-slate-900 text-sm truncate">${displayNick}</span>
@@ -793,57 +1487,117 @@
                                 ${statusBadge}
                             </div>
 
-                            <div class="px-3.5 pt-2.5 flex flex-wrap gap-1.5">
+                            <div class="px-3 pt-2.5 flex flex-wrap items-center gap-1.5">
+                                ${meta.group && meta.group !== "-" ? `
+                                    <span class="bg-teal-100 text-teal-900 border border-teal-200 px-2 py-0.5 rounded-md text-[10px] font-bold">
+                                        👥 ${meta.group}
+                                    </span>
+                                ` : ``}
                                 ${item.topic && item.topic !== "N/A" ? `
                                     <span class="bg-amber-100 text-amber-900 border border-amber-200 px-2 py-0.5 rounded-md text-[10px] font-bold">
                                         📚 ${item.topic}
                                     </span>
                                 ` : ``}
-                                <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md text-[10px] font-medium truncate max-w-full" title="${item.storeLocation}">
-                                    🏪 ${item.storeLocation}
+                                <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md text-[10px] font-medium truncate max-w-full">
+                                    🏪 ${meta.storeLocation}
                                 </span>
+                                ${geoTag ? `
+                                    <a href="${geoTag.mapsUrl}" target="_blank" rel="noopener"
+                                        class="bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 px-2 py-0.5 rounded-md text-[10px] font-semibold">
+                                        📍 ${geoTag.lat}, ${geoTag.lng}
+                                    </a>
+                                ` : ``}
                             </div>
 
-                            ${thumb ? `
-                                <div class="px-3.5 pt-2.5">
-                                    <img src="${thumb}" alt="Foto" loading="lazy"
-                                        onclick="openLightbox('${thumb}', '${displayNick} (${item.status})', '${(item.notes || '').replace(/'/g, "\\'")}', true)"
-                                        class="w-full h-36 object-cover rounded-xl border border-slate-200 cursor-pointer hover:opacity-95 transition">
-                                </div>
-                            ` : ``}
-
-                            <div class="p-3.5">
+                            <div class="p-3">
                                 <p class="text-xs text-slate-700 bg-slate-50/80 p-2.5 rounded-xl border border-slate-100 leading-relaxed">
-                                    ${item.notes && item.notes !== "-" ? item.notes : `<span class="text-slate-400 italic">Tidak ada catatan tambahan</span>`}
+                                    ${cleanNotes !== "-" ? cleanNotes : `<span class="text-slate-400 italic">Tidak ada catatan tambahan</span>`}
                                 </p>
                             </div>
                         </div>
 
-                        <div class="px-3.5 py-2 bg-slate-50/70 border-t border-slate-100 flex justify-between items-center text-[10px] text-slate-500">
-                            <span class="truncate">📍 ${item.trainingLocation}</span>
-                            <span>${item.date}</span>
+                        <div class="px-3 py-2 bg-slate-50/70 border-t border-slate-100 flex justify-between items-center text-[10px] text-slate-500">
+                            <span class="truncate">📍 ${meta.trainingLocation}</span>
+                            ${thumb ? `
+                                <button type="button"
+                                    onclick="openLightbox('${thumb}', '${displayNick} (${item.status}) - ${item.date}', '${safeNotes}', true, '${geoParam}')"
+                                    class="text-teal-700 hover:text-teal-900 font-bold flex items-center gap-1 shrink-0">
+                                    📷 Lihat Foto
+                                </button>
+                            ` : `<span>${item.date}</span>`}
                         </div>
                     </div>
                 `;
             }).join("");
         }
 
-        // === KALENDER MATRIX MENYAMPING KE KANAN ===
+        function renderMissingList(list) {
+            const box = document.getElementById("missingListContainer");
+            if (list.length === 0) {
+                box.innerHTML = `<div class="py-6 text-center text-emerald-700 font-bold">🎉 Semua peserta sudah tercatat!</div>`;
+                return;
+            }
+            box.innerHTML = list.map(p => `
+                <div class="py-2 flex justify-between items-center gap-2">
+                    <div class="min-w-0">
+                        <div class="font-bold text-slate-900 truncate">${p.fullName} <span class="text-emerald-700">(${p.nickName})</span></div>
+                        <div class="text-[10px] text-slate-500 truncate">${p.position ? p.position + " • " : ""}${p.storeLocation}${p.group ? " • " + p.group : ""}</div>
+                    </div>
+                    <span class="shrink-0 text-[10px] bg-rose-100 text-rose-700 font-bold px-2 py-0.5 rounded-full">Belum Ada</span>
+                </div>
+            `).join("");
+        }
+
+        function copyMissingNames() {
+            if (!IS_TRAINER_PIC) return;
+            const fDate = document.getElementById("filterWallDate").value || getLocalDateStr();
+            const fGroup = document.getElementById("glanceGroupSelect").value;
+            const btn = document.getElementById("btnCopyMissing");
+
+            if (CURRENT_MISSING_LIST.length === 0) {
+                alert("Semua peserta sudah absen!");
+                return;
+            }
+
+            const header = `⚠️ *Reminder Absensi Training (${formatShortDate(fDate)})${fGroup !== "ALL" ? " - " + fGroup : ""}*\nPeserta yang belum tercatat (${CURRENT_MISSING_LIST.length} orang):\n`;
+            const lines = CURRENT_MISSING_LIST.map((p, idx) =>
+                `${idx + 1}. ${p.fullName} (${p.nickName}) - ${p.storeLocation}`
+            ).join("\n");
+            const footer = `\n\nMohon segera submit IN/keterangan melalui portal absensi ya. Terima kasih 🙏`;
+
+            navigator.clipboard.writeText(header + lines + footer).then(() => {
+                const orig = btn.innerText;
+                btn.innerText = "✅ Tersalin!";
+                setTimeout(() => { btn.innerText = orig; }, 2000);
+            });
+        }
+
+        function toggleMissingModal() {
+            if (!IS_TRAINER_PIC) {
+                handlePicButtonClick();
+                return;
+            }
+            document.getElementById("missingModal").classList.toggle("hidden");
+        }
+
+        // === VIEW 3: KALENDER MATRIX MENYAMPING + EXPORT EXCEL (.XLSX) ===
         function buildMatrixData() {
             const startStr = document.getElementById("batchStartDate").value;
             const endStr = document.getElementById("batchEndDate").value;
             const dates = getDatesBetween(startStr, endStr);
+            const fGroup = document.getElementById("filterRekapGroup").value;
             const q = document.getElementById("searchRekapInput").value.trim().toLowerCase();
 
-            // Gabungkan Master Peserta dengan peserta yang ada di log
             const mapPeople = new Map();
             MASTER_PESERTA.forEach(p => {
                 const key = p.fullName.toLowerCase();
                 mapPeople.set(key, {
                     fullName: p.fullName,
                     nickName: p.nickName || "-",
+                    position: p.position || "-",
                     storeLocation: p.storeLocation || "-",
-                    trainingLocation: p.trainingLocation || "-"
+                    trainingLocation: p.trainingLocation || "-",
+                    group: p.group || "-"
                 });
             });
             ALL_LOGS.forEach(l => {
@@ -852,18 +1606,25 @@
                     mapPeople.set(key, {
                         fullName: l.fullName,
                         nickName: l.nickName || "-",
+                        position: "-",
                         storeLocation: l.storeLocation || "-",
-                        trainingLocation: l.trainingLocation || "-"
+                        trainingLocation: l.trainingLocation || "-",
+                        group: "-"
                     });
                 }
             });
 
-            const people = Array.from(mapPeople.values()).filter(p =>
-                !q ||
-                p.fullName.toLowerCase().includes(q) ||
-                p.nickName.toLowerCase().includes(q) ||
-                p.storeLocation.toLowerCase().includes(q)
-            );
+            const people = Array.from(mapPeople.values()).filter(p => {
+                if (fGroup !== "ALL" && p.group !== fGroup) return false;
+                if (!q) return true;
+                return (
+                    p.fullName.toLowerCase().includes(q) ||
+                    p.nickName.toLowerCase().includes(q) ||
+                    p.position.toLowerCase().includes(q) ||
+                    p.group.toLowerCase().includes(q) ||
+                    p.storeLocation.toLowerCase().includes(q)
+                );
+            });
 
             return { dates, people };
         }
@@ -880,7 +1641,6 @@
             const ijinLog = dayLogs.find(l => l.status === "IJIN");
             if (ijinLog) return { type: "IJIN", notes: ijinLog.notes, fileUrl: ijinLog.fileUrl };
 
-            // Ambil IN paling awal & OUT paling akhir
             const inLogs = dayLogs.filter(l => l.status === "IN").map(l => l.time).sort();
             const outLogs = dayLogs.filter(l => l.status === "OUT").map(l => l.time).sort();
 
@@ -894,30 +1654,25 @@
             return { type: "EMPTY" };
         }
 
-        function formatShortDateHeader(dateStr) {
-            const [y, m, d] = dateStr.split("-").map(Number);
-            const dt = new Date(y, m - 1, d);
-            return dt.toLocaleDateString("id-ID", { day: "2-digit", month: "short" });
-        }
-
         function renderMatrixCalendar() {
+            if (!IS_TRAINER_PIC) return;
+
             const thead = document.getElementById("matrixTableHead");
             const tbody = document.getElementById("matrixTableBody");
             const { dates, people } = buildMatrixData();
 
             if (dates.length === 0) {
                 thead.innerHTML = "";
-                tbody.innerHTML = `<tr><td class="p-6 text-center text-rose-600 font-semibold">Rentang tanggal tidak valid. Pastikan "Dari Tanggal" ≤ "Sampai Tanggal".</td></tr>`;
+                tbody.innerHTML = `<tr><td class="p-6 text-center text-rose-600 font-semibold">Rentang tanggal tidak valid.</td></tr>`;
                 return;
             }
 
-            // Header Tabel Menyamping
             thead.innerHTML = `
                 <tr>
-                    <th class="p-3 sticky left-0 z-30 bg-emerald-900 min-w-[170px] border-r border-emerald-700">Peserta (Nick)</th>
-                    <th class="p-3 min-w-[130px] bg-emerald-800 border-r border-emerald-700">Store</th>
-                    ${dates.map(dt => `<th class="p-2.5 text-center min-w-[92px] border-r border-emerald-700 whitespace-nowrap">${formatShortDateHeader(dt)}</th>`).join("")}
-                    <th class="p-3 text-center min-w-[110px] bg-emerald-900">Ringkasan</th>
+                    <th class="p-3 sticky left-0 z-30 bg-emerald-900 min-w-[165px] border-r border-emerald-700">Peserta (Nick)</th>
+                    <th class="p-3 min-w-[125px] bg-emerald-800 border-r border-emerald-700">Store / Group</th>
+                    ${dates.map(dt => `<th class="p-2.5 text-center min-w-[90px] border-r border-emerald-700 whitespace-nowrap">${formatShortDate(dt)}</th>`).join("")}
+                    <th class="p-3 text-center min-w-[105px] bg-emerald-900">Ringkasan</th>
                 </tr>
             `;
 
@@ -960,22 +1715,26 @@
                     }
                     if (cell.type === "SAKIT") {
                         countS++;
-                        const safeNotes = (cell.notes || "").replace(/'/g, "\\'");
+                        const { cleanNotes, geoTag } = extractGeoInfo(cell.notes);
+                        const safeNotes = cleanNotes.replace(/'/g, "\\'");
                         const thumb = getDriveThumb(cell.fileUrl);
+                        const geoParam = geoTag ? `${geoTag.lat},${geoTag.lng},${geoTag.acc || ''}` : "";
                         return `
-                            <td onclick="openLightbox('${thumb}', '${p.nickName} - SAKIT (${dt})', '${safeNotes}', ${Boolean(thumb)})"
-                                class="p-1.5 text-center border-r border-slate-200 bg-amber-100/80 cursor-pointer hover:bg-amber-200/80 transition" title="${cell.notes}">
+                            <td onclick="openLightbox('${thumb}', '${p.nickName} - SAKIT (${dt})', '${safeNotes}', ${Boolean(thumb)}, '${geoParam}')"
+                                class="p-1.5 text-center border-r border-slate-200 bg-amber-100/80 cursor-pointer hover:bg-amber-200/80 transition">
                                 <span class="text-[10px] font-extrabold text-amber-950">🤒 SAKIT</span>
                             </td>
                         `;
                     }
                     if (cell.type === "IJIN") {
                         countI++;
-                        const safeNotes = (cell.notes || "").replace(/'/g, "\\'");
+                        const { cleanNotes, geoTag } = extractGeoInfo(cell.notes);
+                        const safeNotes = cleanNotes.replace(/'/g, "\\'");
                         const thumb = getDriveThumb(cell.fileUrl);
+                        const geoParam = geoTag ? `${geoTag.lat},${geoTag.lng},${geoTag.acc || ''}` : "";
                         return `
-                            <td onclick="openLightbox('${thumb}', '${p.nickName} - IJIN (${dt})', '${safeNotes}', ${Boolean(thumb)})"
-                                class="p-1.5 text-center border-r border-slate-200 bg-purple-100/80 cursor-pointer hover:bg-purple-200/80 transition" title="${cell.notes}">
+                            <td onclick="openLightbox('${thumb}', '${p.nickName} - IJIN (${dt})', '${safeNotes}', ${Boolean(thumb)}, '${geoParam}')"
+                                class="p-1.5 text-center border-r border-slate-200 bg-purple-100/80 cursor-pointer hover:bg-purple-200/80 transition">
                                 <span class="text-[10px] font-extrabold text-purple-950">📝 IJIN</span>
                             </td>
                         `;
@@ -986,11 +1745,12 @@
                 return `
                     <tr class="hover:bg-slate-50">
                         <td class="p-2.5 sticky left-0 z-10 bg-white border-r border-slate-200">
-                            <div class="font-bold text-slate-900 truncate max-w-[160px]" title="${p.fullName}">${p.fullName}</div>
-                            <div class="text-[10px] text-emerald-700 font-semibold">${p.nickName}</div>
+                            <div class="font-bold text-slate-900 truncate max-w-[155px]" title="${p.fullName}">${p.fullName}</div>
+                            <div class="text-[10px] text-emerald-700 font-semibold">${p.nickName}${p.position && p.position !== "-" ? " • " + p.position : ""}</div>
                         </td>
                         <td class="p-2.5 text-slate-600 border-r border-slate-200 text-[11px] truncate max-w-[130px]" title="${p.storeLocation}">
-                            ${p.storeLocation}
+                            <div class="truncate">${p.storeLocation}</div>
+                            ${p.group && p.group !== "-" ? `<div class="text-[10px] font-bold text-teal-700 truncate">${p.group}</div>` : ``}
                         </td>
                         ${cellsHtml}
                         <td class="p-2 text-center font-bold text-[10px] whitespace-nowrap bg-slate-50">
@@ -1003,45 +1763,139 @@
             }).join("");
         }
 
-        function exportMatrixCSV() {
+        function exportMatrixExcel() {
+            if (!IS_TRAINER_PIC) return;
             const { dates, people } = buildMatrixData();
             if (dates.length === 0) return alert("Rentang tanggal tidak valid.");
 
-            const headers = ["Full Name", "Nick Name", "Store Location", "Training Location", ...dates, "Hadir (H)", "Sakit (S)", "Ijin (I)"];
-            const rows = [headers.join(",")];
+            const wsData = [
+                ["Full Name", "Nick Name", "Position", "Store Location", "Training Location", "GROUP", ...dates, "Total Hadir (H)", "Total Sakit (S)", "Total Ijin (I)"]
+            ];
 
             people.forEach(p => {
                 let h = 0, s = 0, i = 0;
                 const dayCols = dates.map(dt => {
                     const cell = getCellSummary(p.fullName, dt);
-                    if (cell.type === "COMPLETE") { h++; return `"IN ${cell.inTime} / OUT ${cell.outTime}"`; }
-                    if (cell.type === "IN_ONLY") { h++; return `"IN ${cell.inTime}"`; }
-                    if (cell.type === "OUT_ONLY") { h++; return `"OUT ${cell.outTime}"`; }
-                    if (cell.type === "SAKIT") { s++; return `"SAKIT"`; }
-                    if (cell.type === "IJIN") { i++; return `"IJIN"`; }
-                    return `"-"`;
+                    if (cell.type === "COMPLETE") { h++; return `IN ${cell.inTime} / OUT ${cell.outTime}`; }
+                    if (cell.type === "IN_ONLY") { h++; return `IN ${cell.inTime} (Blm OUT)`; }
+                    if (cell.type === "OUT_ONLY") { h++; return `OUT ${cell.outTime}`; }
+                    if (cell.type === "SAKIT") { s++; return "SAKIT"; }
+                    if (cell.type === "IJIN") { i++; return "IJIN"; }
+                    return "-";
                 });
 
-                rows.push([
-                    `"${p.fullName}"`,
-                    `"${p.nickName}"`,
-                    `"${p.storeLocation}"`,
-                    `"${p.trainingLocation}"`,
+                wsData.push([
+                    p.fullName,
+                    p.nickName,
+                    p.position,
+                    p.storeLocation,
+                    p.trainingLocation,
+                    p.group,
                     ...dayCols,
                     h, s, i
-                ].join(","));
+                ]);
             });
 
-            const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = `Rekap_Attendance_Batch_${dates[0]}_sd_${dates[dates.length - 1]}.csv`;
-            a.click();
-            URL.revokeObjectURL(url);
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(wsData);
+            ws["!cols"] = [
+                { wch: 26 }, { wch: 14 }, { wch: 20 }, { wch: 24 }, { wch: 20 }, { wch: 14 },
+                ...dates.map(() => ({ wch: 18 })),
+                { wch: 14 }, { wch: 14 }, { wch: 14 }
+            ];
+            XLSX.utils.book_append_sheet(wb, ws, "Kalender Batch");
+            XLSX.writeFile(wb, `Rekap_Attendance_Batch_${dates[0]}_sd_${dates[dates.length - 1]}.xlsx`);
         }
 
-        function openLightbox(imgUrl, title, caption, hasImage = true) {
+        // === VIEW 4: GALERI FOTO + GEOTAGGING ===
+        function clearGalleryDate() {
+            document.getElementById("filterGalleryDate").value = "";
+            renderGallery();
+        }
+
+        function renderGallery() {
+            const grid = document.getElementById("galleryGrid");
+            const fDate = document.getElementById("filterGalleryDate").value;
+            const fStatus = document.getElementById("filterGalleryStatus").value;
+            const q = document.getElementById("searchGalleryInput").value.trim().toLowerCase();
+
+            const photos = ALL_LOGS.filter(item => {
+                if (!item.fileUrl) return false;
+                if (fDate && item.date !== fDate) return false;
+                if (fStatus !== "ALL" && item.status !== fStatus) return false;
+                if (q) {
+                    const meta = getPersonMeta(item.fullName, item);
+                    const hay = `${item.fullName} ${meta.nickName} ${meta.position} ${meta.group} ${item.topic} ${meta.storeLocation} ${item.notes}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            document.getElementById("gallerySubtitle").innerText = fDate
+                ? `Menampilkan ${photos.length} foto pada tanggal ${fDate}`
+                : `Menampilkan semua ${photos.length} foto dokumentasi`;
+
+            if (photos.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12 text-slate-400 text-xs bg-slate-50 rounded-2xl border border-slate-200">
+                        Tidak ada foto pada filter ini. Klik <b>"Semua"</b> untuk melihat seluruh foto.
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = photos.map(item => {
+                const meta = getPersonMeta(item.fullName, item);
+                const thumb = getDriveThumb(item.fileUrl);
+                const displayNick = meta.nickName && meta.nickName !== "-" ? meta.nickName : item.fullName;
+                const { cleanNotes, geoTag } = extractGeoInfo(item.notes);
+                const safeNotes = cleanNotes.replace(/'/g, "\\'");
+                const geoParam = geoTag ? `${geoTag.lat},${geoTag.lng},${geoTag.acc || ''}` : "";
+
+                let badgeCls = "bg-emerald-600 text-white";
+                if (item.status === "OUT") badgeCls = "bg-rose-600 text-white";
+                if (item.status === "SAKIT") badgeCls = "bg-amber-500 text-white";
+                if (item.status === "IJIN") badgeCls = "bg-purple-600 text-white";
+
+                const geoAccuracyCls = geoTag && geoTag.acc && geoTag.acc > 40
+                    ? "bg-amber-50 text-amber-900 border-amber-200"
+                    : "bg-sky-50 text-sky-900 border-sky-200";
+
+                return `
+                    <div class="group bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
+                        <div class="relative h-44 bg-slate-100 overflow-hidden cursor-pointer"
+                            onclick="openLightbox('${thumb}', '${displayNick} (${item.status}) - ${item.date} ${item.time}', '${safeNotes}', true, '${geoParam}')">
+                            <img src="${thumb}" alt="Dokumentasi" loading="lazy"
+                                class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                            <span class="absolute top-2.5 right-2.5 ${badgeCls} text-[10px] font-bold px-2 py-0.5 rounded-full shadow">
+                                ${item.status}
+                            </span>
+                            <span class="absolute bottom-2 left-2 bg-slate-900/75 text-white text-[10px] px-2 py-0.5 rounded-md">
+                                📅 ${item.date} • ${item.time}
+                            </span>
+                        </div>
+                        <div class="p-3 space-y-1.5 flex-1 flex flex-col justify-between">
+                            <div class="space-y-1">
+                                <div class="font-bold text-slate-900 text-xs truncate">${displayNick} <span class="font-normal text-slate-500">(${meta.storeLocation})</span></div>
+                                ${meta.group && meta.group !== "-" ? `<div class="text-[10px] font-bold text-teal-700">👥 ${meta.group}</div>` : ``}
+                                ${item.topic && item.topic !== "N/A" ? `<div class="text-[10px] font-semibold text-amber-800">📚 ${item.topic}</div>` : ``}
+                                ${geoTag ? `
+                                    <a href="${geoTag.mapsUrl}" target="_blank" rel="noopener"
+                                        class="inline-flex items-center gap-1 ${geoAccuracyCls} border px-2 py-0.5 rounded-md text-[10px] font-bold hover:opacity-85 transition">
+                                        📍 ${geoTag.lat}, ${geoTag.lng}${geoTag.acc ? ` (±${geoTag.acc}m)` : ``} ↗
+                                    </a>
+                                ` : `
+                                    <span class="inline-block text-[10px] text-slate-400 italic">📍 Tanpa geotag GPS</span>
+                                `}
+                            </div>
+                            <p class="text-[11px] text-slate-600 line-clamp-2 pt-1 border-t border-slate-100">${cleanNotes}</p>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function openLightbox(imgUrl, title, caption, hasImage = true, geoParam = "") {
             const imgEl = document.getElementById("lbImg");
             if (hasImage && imgUrl) {
                 imgEl.src = imgUrl;
@@ -1050,6 +1904,17 @@
                 imgEl.src = "";
                 imgEl.classList.add("hidden");
             }
+
+            const geoBox = document.getElementById("lbGeoBox");
+            if (geoParam) {
+                const [lat, lng, acc] = geoParam.split(",");
+                document.getElementById("lbGeoText").innerText = `📍 ${lat}, ${lng}${acc ? ` (±${acc}m)` : ""}`;
+                document.getElementById("lbGeoLink").href = `https://www.google.com/maps?q=${lat},${lng}`;
+                geoBox.classList.remove("hidden");
+            } else {
+                geoBox.classList.add("hidden");
+            }
+
             document.getElementById("lbTitle").innerText = title;
             document.getElementById("lbCaption").innerText = caption || "-";
             document.getElementById("lightboxModal").classList.remove("hidden");
