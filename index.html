@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance & Training Wall - Digimap</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-50 via-emerald-50/60 to-teal-100/70 text-slate-900 font-sans p-4 sm:p-6">
+
+    <div class="container mx-auto max-w-7xl space-y-6">
+        
+        <!-- TOP NAVBAR & LIVE CLOCK -->
+        <header class="flex flex-col md:flex-row justify-between items-center gap-4 bg-white/90 backdrop-blur-md p-4 rounded-2xl border border-emerald-200/80 shadow-sm">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+                    📋
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-slate-900 tracking-tight text-base sm:text-lg">Digimap Training Attendance & Wall</h1>
+                    <p class="text-xs text-slate-500">Check-In, Room Tracking & Dokumentasi Materi Sesi</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+                <!-- Live Clock -->
+                <div class="bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 rounded-xl text-right">
+                    <div id="liveClock" class="text-sm font-extrabold text-emerald-800 tracking-wider">00:00:00 WIB</div>
+                    <div id="liveDateText" class="text-[10px] text-emerald-600 font-medium">-</div>
+                </div>
+
+                <!-- Navigasi View -->
+                <div class="flex gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                    <button onclick="switchTab('wall')" id="btnTabWall" class="bg-emerald-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition">
+                        🧱 Live Wall & Submit
+                    </button>
+                    <button onclick="switchTab('rekap')" id="btnTabRekap" class="text-slate-700 hover:bg-white px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
+                        📊 Rekap Kehadiran
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- LOADING BAR -->
+        <div id="loadingBar" class="hidden w-full bg-emerald-100 rounded-full h-1.5 overflow-hidden">
+            <div class="bg-gradient-to-r from-emerald-500 via-teal-500 to-lime-500 h-full w-3/4 animate-pulse"></div>
+        </div>
+
+        <!-- === VIEW 1: SUBMIT FORM + LIVE PADLET WALL === -->
+        <div id="viewWall" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- KOLOM KIRI (4 KOLOM): PROFIL PESERTA & FORM SUBMIT -->
+            <div class="lg:col-span-4 space-y-5 lg:sticky lg:top-6">
+                
+                <!-- Kartu Form Attendance -->
+                <div class="bg-white/95 backdrop-blur-md rounded-2xl border border-emerald-200/80 shadow-md shadow-emerald-900/5 overflow-hidden">
+                    <div class="bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-600 text-white px-5 py-3.5 flex justify-between items-center">
+                        <h2 class="font-bold text-xs uppercase tracking-wider flex items-center gap-2">
+                            <span>✍️</span> Form Attendance & Post
+                        </h2>
+                        <span id="todayStatusBadge" class="text-[10px] bg-white/20 px-2.5 py-0.5 rounded-full font-semibold">
+                            Pilih Nama
+                        </span>
+                    </div>
+
+                    <form id="attendanceForm" class="p-5 space-y-4">
+                        <!-- 1. Input Full Name (Auto-fill Trigger) -->
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
+                                Full Name <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <input type="text" id="fullNameInput" required autocomplete="off"
+                                    placeholder="Ketik Full Name peserta..."
+                                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-medium text-slate-900 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                <div id="autocompleteList" class="hidden absolute left-0 right-0 bg-white border border-emerald-200 rounded-xl mt-1 max-h-52 overflow-y-auto z-50 shadow-xl"></div>
+                            </div>
+                        </div>
+
+                        <!-- 2. Kotak Auto-Fill HR (Nick Name, Store Location, Training Location) -->
+                        <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-xl p-3 space-y-2.5 text-xs">
+                            <div class="flex justify-between items-center border-b border-emerald-200/60 pb-1.5">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Auto-Fill Data HR</span>
+                                <span id="hrMatchStatus" class="text-[10px] text-slate-400">Menunggu Full Name</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="bg-white p-2 rounded-lg border border-emerald-100">
+                                    <span class="block text-[9px] uppercase font-bold text-slate-400">Nick Name</span>
+                                    <span id="valNickName" class="font-bold text-emerald-950 truncate block">-</span>
+                                </div>
+                                <div class="bg-white p-2 rounded-lg border border-emerald-100">
+                                    <span class="block text-[9px] uppercase font-bold text-slate-400">Training Location</span>
+                                    <span id="valTrainingLocation" class="font-bold text-emerald-950 truncate block">-</span>
+                                </div>
+                            </div>
+                            <div class="bg-white p-2 rounded-lg border border-emerald-100">
+                                <span class="block text-[9px] uppercase font-bold text-slate-400">Store Location</span>
+                                <span id="valStoreLocation" class="font-bold text-emerald-950 truncate block">-</span>
+                            </div>
+                        </div>
+
+                        <!-- 3. Pilihan Submit (IN / OUT / MASUK KE ROOM) -->
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                Pilihan Submit <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="hidden" id="selectedStatus" value="IN">
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" onclick="selectStatus('IN')" id="btnStatusIN"
+                                    class="status-btn border-2 border-emerald-600 bg-emerald-50 text-emerald-800 rounded-xl py-2.5 px-2 text-center transition shadow-sm">
+                                    <div class="text-base">🟢</div>
+                                    <div class="text-[11px] font-extrabold mt-0.5">IN</div>
+                                </button>
+                                <button type="button" onclick="selectStatus('MASUK ROOM')" id="btnStatusROOM"
+                                    class="status-btn border border-slate-200 bg-white hover:bg-sky-50 text-slate-600 rounded-xl py-2.5 px-2 text-center transition">
+                                    <div class="text-base">🔵</div>
+                                    <div class="text-[11px] font-extrabold mt-0.5">Masuk Room</div>
+                                </button>
+                                <button type="button" onclick="selectStatus('OUT')" id="btnStatusOUT"
+                                    class="status-btn border border-slate-200 bg-white hover:bg-rose-50 text-slate-600 rounded-xl py-2.5 px-2 text-center transition">
+                                    <div class="text-base">🔴</div>
+                                    <div class="text-[11px] font-extrabold mt-0.5">OUT</div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 4. Pilihan Materi / Topic -->
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
+                                Materi / Topic <span class="text-rose-500">*</span>
+                            </label>
+                            <select id="topicSelect" required onchange="handleTopicChange(this)"
+                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-800 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                <optgroup label="Customer Experience & Sales">
+                                    <option value="ACE">ACE</option>
+                                </optgroup>
+                                <optgroup label="Product & Workshop">
+                                    <option value="Mass 1">Mass 1</option>
+                                    <option value="Mass 2">Mass 2</option>
+                                    <option value="Mass 3">Mass 3</option>
+                                    <option value="Accessories Workshop">Accessories Workshop</option>
+                                </optgroup>
+                                <optgroup label="iPhone, iPad & iOS">
+                                    <option value="iPhone Family">iPhone Family</option>
+                                    <option value="iPad Family">iPad Family</option>
+                                    <option value="iOS & iPadOS">iOS & iPadOS</option>
+                                    <option value="New Basic Technology">New Basic Technology</option>
+                                </optgroup>
+                                <optgroup label="Mac & Apple Watch">
+                                    <option value="Mac Family">Mac Family</option>
+                                    <option value="MacOS">MacOS</option>
+                                    <option value="Apple Watch & Watch OS">Apple Watch & Watch OS</option>
+                                </optgroup>
+                                <optgroup label="Lainnya">
+                                    <option value="OTHER">Other (Ketik manual...)</option>
+                                </optgroup>
+                            </select>
+                            <input type="text" id="topicOtherInput" placeholder="Tuliskan nama room / topic..."
+                                class="hidden mt-2 w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        </div>
+
+                        <!-- 5. Tanggal & Jam (Otomatis terisi waktu sekarang, dipecah dari Timestamp saat submit) -->
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Tanggal</label>
+                                <input type="date" id="submitDate" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs text-slate-800">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Jam</label>
+                                <input type="time" id="submitTime" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs text-slate-800">
+                            </div>
+                        </div>
+
+                        <!-- 6. Catatan / Insight Postingan -->
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
+                                Catatan / Insight (Seperti Padlet)
+                            </label>
+                            <textarea id="notesInput" rows="2" placeholder="Tulis catatan kehadiran, keperluan room, atau ringkasan materi..."
+                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none resize-none"></textarea>
+                        </div>
+
+                        <!-- 7. Upload Foto (Maks 2 MB - Opsional) -->
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
+                                Foto Selfie / Bukti (Maks 2 MB - Opsional)
+                            </label>
+                            <input type="file" id="photoFile" accept="image/*"
+                                class="w-full bg-slate-50 border border-slate-300 text-slate-700 rounded-xl p-2 text-xs file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700">
+                        </div>
+
+                        <button type="submit" id="submitBtn"
+                            class="w-full bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 hover:opacity-95 text-white font-bold py-3 rounded-xl transition text-xs uppercase tracking-wider shadow-md shadow-emerald-600/20">
+                            🚀 Post ke Wall & Simpan
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- KOLOM KANAN (8 KOLOM): LIVE WALL PENGGANTI PADLET -->
+            <div class="lg:col-span-8 space-y-4">
+                
+                <!-- Ringkasan Live Counter -->
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="bg-white/90 border border-emerald-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase text-emerald-700 block">Peserta IN</span>
+                            <span id="countIn" class="text-xl font-extrabold text-emerald-950">0</span>
+                        </div>
+                        <span class="text-2xl">🟢</span>
+                    </div>
+                    <div class="bg-white/90 border border-sky-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase text-sky-700 block">Masuk Room</span>
+                            <span id="countRoom" class="text-xl font-extrabold text-sky-950">0</span>
+                        </div>
+                        <span class="text-2xl">🔵</span>
+                    </div>
+                    <div class="bg-white/90 border border-rose-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase text-rose-700 block">Peserta OUT</span>
+                            <span id="countOut" class="text-xl font-extrabold text-rose-950">0</span>
+                        </div>
+                        <span class="text-2xl">🔴</span>
+                    </div>
+                </div>
+
+                <!-- Bar Filter Wall ala Padlet -->
+                <div class="bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-2xl p-4 shadow-sm space-y-3">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                        <div>
+                            <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-2">
+                                <span>🧱</span> Live Training Wall
+                            </h3>
+                            <p id="wallSubtitle" class="text-[11px] text-slate-500">Menampilkan postingan kehadiran & materi peserta</p>
+                        </div>
+                        <button onclick="fetchAllData()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-semibold transition">
+                            🔄 Refresh Wall
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                        <!-- Filter Tanggal -->
+                        <input type="date" id="filterWallDate" onchange="renderWall()"
+                            class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+
+                        <!-- Filter Status -->
+                        <select id="filterWallStatus" onchange="renderWall()"
+                            class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="ALL">Semua Status (IN / Room / OUT)</option>
+                            <option value="IN">🟢 Hanya IN</option>
+                            <option value="MASUK ROOM">🔵 Hanya Masuk Room</option>
+                            <option value="OUT">🔴 Hanya OUT</option>
+                        </select>
+
+                        <!-- Filter Materi -->
+                        <select id="filterWallTopic" onchange="renderWall()"
+                            class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="ALL">Semua Materi / Topic</option>
+                            <option value="ACE">ACE</option>
+                            <option value="Mass 1">Mass 1</option>
+                            <option value="Mass 2">Mass 2</option>
+                            <option value="Mass 3">Mass 3</option>
+                            <option value="Accessories Workshop">Accessories Workshop</option>
+                            <option value="iPhone Family">iPhone Family</option>
+                            <option value="iPad Family">iPad Family</option>
+                            <option value="iOS & iPadOS">iOS & iPadOS</option>
+                            <option value="New Basic Technology">New Basic Technology</option>
+                            <option value="Mac Family">Mac Family</option>
+                            <option value="MacOS">MacOS</option>
+                            <option value="Apple Watch & Watch OS">Apple Watch & Watch OS</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Grid Kartu Padlet -->
+                <div id="wallGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                    <div class="col-span-full text-center py-12 text-slate-500 text-xs bg-white/80 rounded-2xl border border-slate-200">
+                        Memuat dinding aktivitas peserta...
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- === VIEW 2: TABEL REKAP KEHADIRAN === -->
+        <div id="viewRekap" class="hidden bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-200 pb-3">
+                <div>
+                    <h3 class="font-bold text-slate-900 text-sm uppercase tracking-wider">📊 Log Rekapitulasi Attendance & Room</h3>
+                    <p class="text-xs text-slate-500">Data lengkap urutan waktu submit peserta</p>
+                </div>
+                <input type="text" id="searchRekapInput" oninput="renderRekapTable()" placeholder="Cari nama / store / materi..."
+                    class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+
+            <div class="overflow-x-auto max-h-[520px]">
+                <table class="w-full text-left text-xs border-collapse">
+                    <thead class="sticky top-0 bg-emerald-50 text-emerald-900 uppercase text-[10px] tracking-wider border-b border-emerald-200">
+                        <tr>
+                            <th class="p-3">Tanggal & Jam</th>
+                            <th class="p-3">Nick Name</th>
+                            <th class="p-3">Full Name</th>
+                            <th class="p-3">Store Location</th>
+                            <th class="p-3">Training Location</th>
+                            <th class="p-3">Status</th>
+                            <th class="p-3">Materi / Topic</th>
+                            <th class="p-3">Catatan</th>
+                            <th class="p-3 text-center">Foto</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rekapTableBody" class="divide-y divide-slate-100 text-slate-800">
+                        <tr><td colspan="9" class="p-6 text-center text-slate-500">Memuat data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- LIGHTBOX PERBESAR FOTO -->
+    <div id="lightboxModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4" onclick="closeLightbox()">
+        <div class="bg-white rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center px-5 py-3 border-b border-slate-200">
+                <h4 id="lbTitle" class="font-bold text-slate-900 text-sm truncate">Detail Foto</h4>
+                <button onclick="closeLightbox()" class="text-slate-500 hover:text-slate-900 font-bold text-lg">✕</button>
+            </div>
+            <div class="p-4 space-y-3">
+                <img id="lbImg" src="" alt="Bukti" class="max-h-[60vh] w-auto mx-auto rounded-xl border border-slate-200">
+                <p id="lbCaption" class="text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzmJ42bXyk_zLt_gmhpQApYu84vuP1nUUh4QLu9baDb58bYQj1x4ZQj6sSVIhNhiiHT/exec";
+
+        let MASTER_PESERTA = [];
+        let ALL_LOGS = [];
+
+        document.addEventListener("DOMContentLoaded", () => {
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            const today = getLocalDateStr();
+            document.getElementById("submitDate").value = today;
+            document.getElementById("filterWallDate").value = today;
+            document.getElementById("submitTime").value = getLocalTimeStr();
+
+            setupAutocomplete();
+            fetchAllData();
+        });
+
+        function getLocalDateStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function getLocalTimeStr() {
+            const d = new Date();
+            return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById("liveClock").innerText = now.toLocaleTimeString("id-ID", { hour12: false }) + " WIB";
+            document.getElementById("liveDateText").innerText = now.toLocaleDateString("id-ID", {
+                weekday: "long", day: "numeric", month: "short", year: "numeric"
+            });
+        }
+
+        function switchTab(tab) {
+            const wall = document.getElementById("viewWall");
+            const rekap = document.getElementById("viewRekap");
+            const btnWall = document.getElementById("btnTabWall");
+            const btnRekap = document.getElementById("btnTabRekap");
+
+            if (tab === "wall") {
+                wall.classList.remove("hidden");
+                rekap.classList.add("hidden");
+                btnWall.className = "bg-emerald-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition";
+                btnRekap.className = "text-slate-700 hover:bg-white px-3.5 py-1.5 rounded-lg text-xs font-semibold transition";
+            } else {
+                wall.classList.add("hidden");
+                rekap.classList.remove("hidden");
+                btnRekap.className = "bg-emerald-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition";
+                btnWall.className = "text-slate-700 hover:bg-white px-3.5 py-1.5 rounded-lg text-xs font-semibold transition";
+                renderRekapTable();
+            }
+        }
+
+        function selectStatus(status) {
+            document.getElementById("selectedStatus").value = status;
+            const btnIn = document.getElementById("btnStatusIN");
+            const btnRoom = document.getElementById("btnStatusROOM");
+            const btnOut = document.getElementById("btnStatusOUT");
+
+            const baseClass = "status-btn border border-slate-200 bg-white text-slate-600 rounded-xl py-2.5 px-2 text-center transition";
+            btnIn.className = baseClass;
+            btnRoom.className = baseClass;
+            btnOut.className = baseClass;
+
+            if (status === "IN") {
+                btnIn.className = "status-btn border-2 border-emerald-600 bg-emerald-50 text-emerald-800 rounded-xl py-2.5 px-2 text-center transition shadow-sm";
+            } else if (status === "MASUK ROOM") {
+                btnRoom.className = "status-btn border-2 border-sky-600 bg-sky-50 text-sky-800 rounded-xl py-2.5 px-2 text-center transition shadow-sm";
+            } else if (status === "OUT") {
+                btnOut.className = "status-btn border-2 border-rose-600 bg-rose-50 text-rose-800 rounded-xl py-2.5 px-2 text-center transition shadow-sm";
+            }
+        }
+
+        function handleTopicChange(sel) {
+            const other = document.getElementById("topicOtherInput");
+            if (sel.value === "OTHER") {
+                other.classList.remove("hidden");
+                other.required = true;
+                other.focus();
+            } else {
+                other.classList.add("hidden");
+                other.required = false;
+                other.value = "";
+            }
+        }
+
+        // AUTO-FILL SAAT FULL NAME TERISI
+        function setupAutocomplete() {
+            const input = document.getElementById("fullNameInput");
+            const list = document.getElementById("autocompleteList");
+
+            input.addEventListener("input", function () {
+                const val = this.value.trim().toLowerCase();
+                syncHrFields(this.value);
+
+                if (!val) {
+                    list.classList.add("hidden");
+                    return;
+                }
+
+                const matches = MASTER_PESERTA.filter(p =>
+                    p.fullName.toLowerCase().includes(val) || p.nickName.toLowerCase().includes(val)
+                );
+
+                if (matches.length > 0) {
+                    list.innerHTML = matches.map(p => `
+                        <div onclick="chooseParticipant('${p.fullName.replace(/'/g, "\\'")}')"
+                            class="px-3.5 py-2.5 hover:bg-emerald-50 cursor-pointer border-b border-slate-100 text-xs flex justify-between items-center">
+                            <div>
+                                <div class="font-bold text-slate-900">${p.fullName} <span class="text-emerald-700 font-semibold">(${p.nickName})</span></div>
+                                <div class="text-[10px] text-slate-500">${p.storeLocation} • ${p.trainingLocation}</div>
+                            </div>
+                            <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded font-semibold">Pilih</span>
+                        </div>
+                    `).join("");
+                    list.classList.remove("hidden");
+                } else {
+                    list.innerHTML = `<div class="p-3 text-xs text-slate-500">Full Name tidak ditemukan di Master HR</div>`;
+                    list.classList.remove("hidden");
+                }
+            });
+
+            document.addEventListener("click", (e) => {
+                if (!input.contains(e.target) && !list.contains(e.target)) {
+                    list.classList.add("hidden");
+                }
+            });
+        }
+
+        window.chooseParticipant = function (fullName) {
+            const input = document.getElementById("fullNameInput");
+            input.value = fullName;
+            document.getElementById("autocompleteList").classList.add("hidden");
+            syncHrFields(fullName);
+        };
+
+        function syncHrFields(rawFullName) {
+            const clean = String(rawFullName || "").trim().toLowerCase();
+            const found = MASTER_PESERTA.find(p => p.fullName.toLowerCase() === clean);
+
+            const nickEl = document.getElementById("valNickName");
+            const storeEl = document.getElementById("valStoreLocation");
+            const trainEl = document.getElementById("valTrainingLocation");
+            const hrStatus = document.getElementById("hrMatchStatus");
+            const badge = document.getElementById("todayStatusBadge");
+
+            if (found) {
+                nickEl.innerText = found.nickName || "-";
+                storeEl.innerText = found.storeLocation || "-";
+                trainEl.innerText = found.trainingLocation || "-";
+                hrStatus.innerText = "✅ Data HR Terhubung";
+                hrStatus.className = "text-[10px] text-emerald-700 font-bold";
+
+                const today = getLocalDateStr();
+                const todayLogs = ALL_LOGS.filter(l => l.fullName.toLowerCase() === clean && l.date === today);
+                if (todayLogs.length > 0) {
+                    const latest = todayLogs[0];
+                    badge.innerText = `${latest.status} (${latest.time})`;
+                } else {
+                    badge.innerText = "Belum Absen";
+                }
+            } else {
+                nickEl.innerText = "-";
+                storeEl.innerText = "-";
+                trainEl.innerText = "-";
+                hrStatus.innerText = "Menunggu Full Name";
+                hrStatus.className = "text-[10px] text-slate-400";
+                badge.innerText = "Pilih Nama";
+            }
+        }
+
+        function fetchAllData() {
+            document.getElementById("loadingBar").classList.remove("hidden");
+
+            fetch(WEB_APP_URL)
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById("loadingBar").classList.add("hidden");
+                    MASTER_PESERTA = data.employees || [];
+                    ALL_LOGS = data.reports || [];
+                    syncHrFields(document.getElementById("fullNameInput").value);
+                    renderWall();
+                    renderRekapTable();
+                })
+                .catch(err => {
+                    document.getElementById("loadingBar").classList.add("hidden");
+                    console.error("Error fetch data:", err);
+                });
+        }
+
+        document.getElementById("attendanceForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const fullName = document.getElementById("fullNameInput").value.trim();
+            if (!fullName) return alert("Isi Full Name terlebih dahulu!");
+
+            const topicVal = document.getElementById("topicSelect").value;
+            const finalTopic = topicVal === "OTHER"
+                ? (document.getElementById("topicOtherInput").value.trim() || "Other")
+                : topicVal;
+
+            const file = document.getElementById("photoFile").files[0];
+            if (file && file.size > 2 * 1024 * 1024) {
+                return alert("Ukuran foto maksimal 2 MB.");
+            }
+
+            const btn = document.getElementById("submitBtn");
+            btn.disabled = true;
+            btn.innerText = "Mengirim...";
+            document.getElementById("loadingBar").classList.remove("hidden");
+
+            const sendPayload = (fileDataUrl = "", fileName = "", mimeType = "") => {
+                const payload = {
+                    date: document.getElementById("submitDate").value,
+                    time: document.getElementById("submitTime").value || getLocalTimeStr(),
+                    fullName: fullName,
+                    nickName: document.getElementById("valNickName").innerText,
+                    storeLocation: document.getElementById("valStoreLocation").innerText,
+                    trainingLocation: document.getElementById("valTrainingLocation").innerText,
+                    status: document.getElementById("selectedStatus").value,
+                    topic: finalTopic,
+                    notes: document.getElementById("notesInput").value.trim() || "-",
+                    fileData: fileDataUrl,
+                    fileName: fileName,
+                    mimeType: mimeType
+                };
+
+                fetch(WEB_APP_URL, {
+                    method: "POST",
+                    body: JSON.stringify(payload)
+                })
+                .then(res => res.json())
+                .then(resp => {
+                    document.getElementById("loadingBar").classList.add("hidden");
+                    btn.disabled = false;
+                    btn.innerText = "🚀 Post ke Wall & Simpan";
+
+                    if (resp.status === "success") {
+                        alert("Berhasil diposting ke Wall!");
+                        document.getElementById("notesInput").value = "";
+                        document.getElementById("photoFile").value = "";
+                        document.getElementById("submitTime").value = getLocalTimeStr();
+                        fetchAllData();
+                    } else {
+                        alert("Gagal menyimpan: " + (resp.message || "Error"));
+                    }
+                })
+                .catch(err => {
+                    document.getElementById("loadingBar").classList.add("hidden");
+                    btn.disabled = false;
+                    btn.innerText = "🚀 Post ke Wall & Simpan";
+                    alert("Gagal terhubung ke server Apps Script.");
+                });
+            };
+
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = ev => sendPayload(ev.target.result, file.name, file.type);
+                reader.readAsDataURL(file);
+            } else {
+                sendPayload();
+            }
+        });
+
+        function getDriveThumb(url) {
+            if (!url) return "";
+            const m = String(url).match(/(?:\/d\/|id=)([a-zA-Z0-9_-]{25,})/);
+            return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w800` : url;
+        }
+
+        function renderWall() {
+            const grid = document.getElementById("wallGrid");
+            const fDate = document.getElementById("filterWallDate").value;
+            const fStatus = document.getElementById("filterWallStatus").value;
+            const fTopic = document.getElementById("filterWallTopic").value;
+
+            let filtered = ALL_LOGS;
+            if (fDate) filtered = filtered.filter(i => i.date === fDate);
+
+            document.getElementById("countIn").innerText = filtered.filter(i => i.status === "IN").length;
+            document.getElementById("countRoom").innerText = filtered.filter(i => i.status === "MASUK ROOM").length;
+            document.getElementById("countOut").innerText = filtered.filter(i => i.status === "OUT").length;
+
+            if (fStatus !== "ALL") filtered = filtered.filter(i => i.status === fStatus);
+            if (fTopic !== "ALL") filtered = filtered.filter(i => i.topic === fTopic);
+
+            document.getElementById("wallSubtitle").innerText = `Menampilkan ${filtered.length} postingan`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 text-xs bg-white/80 rounded-2xl border border-slate-200">Belum ada postingan pada filter ini.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => {
+                let statusBadge = `<span class="bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full text-[10px] font-bold">🟢 IN</span>`;
+                let cardBorder = "border-emerald-200/90";
+                if (item.status === "MASUK ROOM") {
+                    statusBadge = `<span class="bg-sky-100 text-sky-800 border border-sky-200 px-2 py-0.5 rounded-full text-[10px] font-bold">🔵 ROOM</span>`;
+                    cardBorder = "border-sky-200/90";
+                } else if (item.status === "OUT") {
+                    statusBadge = `<span class="bg-rose-100 text-rose-800 border border-rose-200 px-2 py-0.5 rounded-full text-[10px] font-bold">🔴 OUT</span>`;
+                    cardBorder = "border-rose-200/90";
+                }
+
+                const thumb = getDriveThumb(item.fileUrl);
+                const displayNick = item.nickName && item.nickName !== "-" ? item.nickName : item.fullName;
+
+                return `
+                    <div class="bg-white rounded-2xl border ${cardBorder} shadow-sm hover:shadow-md transition overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="p-3.5 border-b border-slate-100 flex justify-between items-start gap-2">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="font-extrabold text-slate-900 text-sm truncate">${displayNick}</span>
+                                        <span class="text-[10px] text-slate-400">• ${item.time}</span>
+                                    </div>
+                                    <div class="text-[10px] text-slate-500 truncate" title="${item.fullName}">${item.fullName}</div>
+                                </div>
+                                ${statusBadge}
+                            </div>
+
+                            <div class="px-3.5 pt-2.5 flex flex-wrap gap-1.5">
+                                <span class="bg-amber-100 text-amber-900 border border-amber-200 px-2 py-0.5 rounded-md text-[10px] font-bold">
+                                    📚 ${item.topic}
+                                </span>
+                                <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md text-[10px] font-medium truncate max-w-full" title="${item.storeLocation}">
+                                    🏪 ${item.storeLocation}
+                                </span>
+                            </div>
+
+                            ${thumb ? `
+                                <div class="px-3.5 pt-2.5">
+                                    <img src="${thumb}" alt="Foto" loading="lazy"
+                                        onclick="openLightbox('${thumb}', '${displayNick} (${item.status})', '${(item.notes || '').replace(/'/g, "\\'")}')"
+                                        class="w-full h-36 object-cover rounded-xl border border-slate-200 cursor-pointer hover:opacity-95 transition">
+                                </div>
+                            ` : ``}
+
+                            <div class="p-3.5">
+                                <p class="text-xs text-slate-700 bg-slate-50/80 p-2.5 rounded-xl border border-slate-100 leading-relaxed">
+                                    ${item.notes && item.notes !== "-" ? item.notes : `<span class="text-slate-400 italic">Tidak ada catatan tambahan</span>`}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="px-3.5 py-2 bg-slate-50/70 border-t border-slate-100 flex justify-between items-center text-[10px] text-slate-500">
+                            <span class="truncate">📍 ${item.trainingLocation}</span>
+                            <span>${item.date}</span>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderRekapTable() {
+            const tbody = document.getElementById("rekapTableBody");
+            const q = document.getElementById("searchRekapInput").value.trim().toLowerCase();
+
+            const list = ALL_LOGS.filter(r =>
+                !q ||
+                r.fullName.toLowerCase().includes(q) ||
+                r.nickName.toLowerCase().includes(q) ||
+                r.storeLocation.toLowerCase().includes(q) ||
+                r.topic.toLowerCase().includes(q)
+            );
+
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-400">Tidak ada data yang cocok.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map(r => `
+                <tr class="hover:bg-emerald-50/50">
+                    <td class="p-3 whitespace-nowrap text-slate-600">${r.date} <b class="text-slate-900">${r.time}</b></td>
+                    <td class="p-3 font-bold text-emerald-900">${r.nickName}</td>
+                    <td class="p-3 font-medium text-slate-900">${r.fullName}</td>
+                    <td class="p-3 text-slate-700">${r.storeLocation}</td>
+                    <td class="p-3 text-slate-700">${r.trainingLocation}</td>
+                    <td class="p-3 font-bold">${r.status}</td>
+                    <td class="p-3"><span class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded text-[10px] font-semibold">${r.topic}</span></td>
+                    <td class="p-3 text-slate-600 max-w-[180px] truncate" title="${r.notes}">${r.notes}</td>
+                    <td class="p-3 text-center">
+                        ${r.fileUrl ? `<a href="${r.fileUrl}" target="_blank" class="text-teal-700 underline font-semibold">Lihat</a>` : `-`}
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function openLightbox(imgUrl, title, caption) {
+            document.getElementById("lbImg").src = imgUrl;
+            document.getElementById("lbTitle").innerText = title;
+            document.getElementById("lbCaption").innerText = caption || "-";
+            document.getElementById("lightboxModal").classList.remove("hidden");
+        }
+
+        function closeLightbox() {
+            document.getElementById("lightboxModal").classList.add("hidden");
+            document.getElementById("lbImg").src = "";
+        }
+    </script>
+</body>
+</html>
